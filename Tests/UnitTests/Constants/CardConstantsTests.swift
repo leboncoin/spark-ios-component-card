@@ -6,26 +6,22 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 @testable import SparkComponentCard
 
-final class CardConstantsTests: XCTestCase {
+// MARK: - Tests
 
-    // MARK: - Properties Tests
+@Suite("CardConstants Tests")
+struct CardConstantsTests {
 
-    func testBackdropHeight() {
-        // GIVEN / WHEN
-        let backdropHeight = CardConstants.backdropHeight
+    // MARK: - Tests
 
-        // THEN
-        XCTAssertEqual(backdropHeight, 16.0)
-    }
-
+    @Test("Test spacing")
     func testSpacing() {
         // GIVEN / WHEN
-        let backdropOffset = CardConstants.spacing
+        let spacing = CardConstants.spacing
 
         // THEN
-        XCTAssertEqual(backdropOffset, -CardConstants.backdropHeight / 2)
+        #expect(spacing == -8.0)
     }
 }

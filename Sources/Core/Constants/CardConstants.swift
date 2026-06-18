@@ -10,8 +10,5 @@ import Foundation
 import SwiftUI
 
 enum CardConstants {
-    static let backdropHeight: CGFloat = 16
-    static var spacing: CGFloat {
-        -self.backdropHeight / 2
-    }
+    static let spacing: CGFloat = -8
 }

@@ -21,11 +21,28 @@ If an action is provided, the card will be treated as a button.
 
 ## Rendering
 
-- Classic card:
-![Card rendering.](card_classic.png)
+#### Classic
 
-- With a backdrop:
-![Card rendering.](card_with_backdrop.png)
+| Default | Is highlighted |
+|:---:|:---:|
+| ![Default](card_classic.png) | ![is highlight](card_with_highlight.png) |
+
+#### With Header (SwiftUI Only)
+
+| Banner | Border |
+|:---:|:---:|
+| ![Banner header](card_with_banner_header.png) | ![Border header](card_with_border_header.png) |
+
+## Templates
+
+For SwiftUI, you have also have access to a ``SparkAwarenessCard``. 
+It is a ``SparkCard`` with icon, title, description, action and an extra view.
+
+### Rendering
+
+| Default | With Extra View |
+|:---:|:---:|
+| ![Classic](awareness_card_classic.png) | ![With Extra View](awareness_card_with_extra_view.png) |
 
 ### Resources
 

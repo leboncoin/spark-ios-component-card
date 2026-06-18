@@ -6,15 +6,19 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 @testable import SparkComponentCard
 
-final class CardAccessibilityIdentifierTests: XCTestCase {
+// MARK: - Tests
+
+@Suite("CardAccessibilityIdentifier Tests")
+struct CardAccessibilityIdentifierTests {
 
     // MARK: - Tests
 
+    @Test("Test view identifier")
     func testViewIdentifier() {
         // GIVEN / WHEN / THEN
-        XCTAssertEqual(CardAccessibilityIdentifier.view, "spark-card-view")
+        #expect(CardAccessibilityIdentifier.view == "spark-card-view")
     }
 }

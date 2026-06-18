@@ -26,7 +26,6 @@ import Combine
 ///     contentView: cardContentView
 /// )
 /// card.intent = .main
-/// card.isBackdrop = true
 /// card.isHighlightedStyle = true
 /// card.isPadding = false
 /// card.variant = .tinted
@@ -70,44 +69,14 @@ import Combine
 /// - Classic card:
 /// ![Card rendering.](card_classic.png)
 ///
-/// - With a backdrop:
-/// ![Card rendering.](card_with_backdrop.png)
-///
 public final class SparkUICard: UIControl {
 
     // MARK: - Components
-
-    private lazy var containerStackView: UIStackView = {
-        let stackView = UIStackView(
-            arrangedSubviews:
-                [
-                    self.backdropView,
-                    self.contentStackView
-                ])
-        stackView.axis = .vertical
-        stackView.spacing = CardConstants.spacing
-        return stackView
-    }()
-
-    private lazy var backdropView: UIView = {
-        let view = UIView()
-        view.addSubview(self.backdropGradiantView)
-        view.isHidden = true
-        view.isAccessibilityElement = false
-        return view
-    }()
-
-    private lazy var backdropGradiantView: UIView = {
-        let view = UIView()
-        view.layer.addSublayer(self.gradiantLayer)
-        return view
-    }()
 
     private lazy var contentStackView = {
         let stackView = UIStackView()
         stackView.isLayoutMarginsRelativeArrangement = true
         stackView.addSubview(self.contentView)
-        stackView.layer.mask = self.contentStackViewLayer
         return stackView
     }()
 
@@ -117,7 +86,7 @@ public final class SparkUICard: UIControl {
     /// Must be overridden.
     public var contentView: UIView = UIView() {
         didSet {
-            // Remove all subviews except Backdrop
+            // Remove all subviews
             self.contentStackView.removeArrangedSubviews()
 
             self.contentStackView.addArrangedSubview(self.contentView)
@@ -144,16 +113,6 @@ public final class SparkUICard: UIControl {
         }
     }
 
-    /// Display a **backdrop** at the top of the view. Default is **false**
-    ///
-    /// ![Card rendering.](card_with_backdrop.png)
-    public var isBackdrop: Bool = false {
-        didSet {
-            self.viewModel.isBackdrop = self.isBackdrop
-            self.backdropView.isHidden = !self.isBackdrop
-        }
-    }
-
     /// Highlighted or not the component. It will change the style of the corner radius. Default is **false**
     public var isHighlightedStyle: Bool = false {
         didSet {
@@ -175,9 +134,12 @@ public final class SparkUICard: UIControl {
     }
 
     /// Add a padding or not in content. Default is **true**
-    public var isPadding: Bool = true {
-        didSet {
-            self.viewModel.isPadding = self.isPadding
+    public var isPadding: Bool {
+        get {
+            return self.padding.isPadding
+        }
+        set {
+            self.padding = newValue ? .all : .none
         }
     }
 
@@ -190,28 +152,30 @@ public final class SparkUICard: UIControl {
         }
     }
 
+    /// The position of the header in the card.
+    ///
+    /// The default value for this property is *CardHeaderPosition.default*.
+    public var headerPosition: CardHeaderPosition = .default {
+        didSet {
+            self.viewModel.headerPosition = self.headerPosition
+        }
+    }
+
     // MARK: - Private Properties
 
     private let viewModel = CardViewModel()
-
-    @LimitedScaledUIMetric var contentStackViewHeightRadius: CGFloat
-    @LimitedScaledUIMetric var contentStackViewWidthRadius: CGFloat
-
-    private lazy var gradiantLayer: CAGradientLayer = {
-        let layer = CAGradientLayer()
-        layer.startPoint = CGPoint(x: 0.0, y: 0.5)
-        layer.endPoint = CGPoint(x: 1.0, y: 0.5)
-        layer.masksToBounds = true
-        return layer
-    }()
-
-    private var contentStackViewLayer = CAShapeLayer()
 
     private var hasAction: Bool {
         self.allControlEvents == .touchUpInside
     }
 
     private var subscriptions = Set<AnyCancellable>()
+
+    private var padding: CardPadding = .default {
+        didSet {
+            self.viewModel.padding = self.padding
+        }
+    }
 
     // MARK: - Initialization
 
@@ -230,7 +194,6 @@ public final class SparkUICard: UIControl {
     ///     contentView: cardContentView
     /// )
     /// card.intent = .main
-    /// card.isBackdrop = true
     /// card.isHighlightedStyle = true
     /// card.isPadding = false
     /// card.variant = .tinted
@@ -257,9 +220,6 @@ public final class SparkUICard: UIControl {
 
         self.contentView = contentView
 
-        self._contentStackViewHeightRadius = .init(wrappedValue: 0)
-        self._contentStackViewWidthRadius = .init(wrappedValue: 0)
-
         super.init(frame: .zero)
 
         self.setupView()
@@ -276,7 +236,7 @@ public final class SparkUICard: UIControl {
 
         // Add subview
         self.contentStackView.addArrangedSubview(self.contentView)
-        self.addSubview(self.containerStackView)
+        self.addSubview(self.contentStackView)
 
         // Setup constraints
         self.setupConstraints()
@@ -288,10 +248,10 @@ public final class SparkUICard: UIControl {
         self.viewModel.setup(
             theme: self.theme,
             intent: self.intent,
-            isBackdrop: self.isBackdrop,
             isEnabled: self.isEnabled,
-            isPadding: self.isPadding,
-            variant: self.variant
+            padding: self.padding,
+            variant: self.variant,
+            headerPosition: self.headerPosition
         )
     }
 
@@ -301,8 +261,6 @@ public final class SparkUICard: UIControl {
         super.layoutSubviews()
 
         self.updateBorderRadius()
-        self.updateContentSuperviewRadius()
-        self.updateBackdropGradiant()
     }
 
     // MARK: - Actions
@@ -346,32 +304,11 @@ public final class SparkUICard: UIControl {
     private func setupConstraints() {
         self.translatesAutoresizingMaskIntoConstraints = false
 
-        self.setupContainerStackViewConstraints()
-        self.setupBackdropViewConstraints()
-        self.setupBackdropGradiantViewConstraints()
-    }
-
-    private func setupContainerStackViewConstraints() {
-        self.containerStackView.translatesAutoresizingMaskIntoConstraints = false
+        self.contentStackView.translatesAutoresizingMaskIntoConstraints = false
 
         NSLayoutConstraint.stickEdges(
-            from: self.containerStackView,
+            from: self.contentStackView,
             to: self
-        )
-    }
-
-    private func setupBackdropViewConstraints() {
-        self.backdropView.translatesAutoresizingMaskIntoConstraints = false
-
-        self.backdropView.heightAnchor.constraint(equalToConstant: CardConstants.backdropHeight).isActive = true
-    }
-
-    private func setupBackdropGradiantViewConstraints() {
-        self.backdropGradiantView.translatesAutoresizingMaskIntoConstraints = false
-
-        NSLayoutConstraint.stickEdges(
-            from: self.backdropGradiantView,
-            to: self.backdropView
         )
     }
 
@@ -394,50 +331,10 @@ public final class SparkUICard: UIControl {
         )
     }
 
-    private func updateBackdropGradiant(
-        colors: CardColors? = nil
-    ) {
-        let colors = colors ?? self.viewModel.colors
-
-        guard self.isBackdrop else {
-            return
-        }
-
-        // Use to remove the implicit animation
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-
-        self.gradiantLayer.frame = .init(
-            x: 0,
-            y: 0,
-            width: self.frame.width,
-            height: self.backdropGradiantView.frame.height
-        )
-        self.gradiantLayer.colors = [
-            colors.backdrop.start.cgColor,
-            colors.backdrop.end.cgColor
-        ]
-
-        CATransaction.commit()
-    }
-
     private func updateContentPadding(_ padding: CGFloat? = nil) {
-        let padding = padding ?? self.viewModel.padding
+        let padding = padding ?? self.viewModel.layout.padding
 
         self.contentStackView.layoutMargins = .init(all: padding)
-    }
-
-    private func updateContentSuperviewRadius() {
-        self.layoutIfNeeded()
-
-        let path = CardContentRectPath.path(
-            in: self.bounds,
-            heightRadius: self.contentStackViewHeightRadius,
-            widthRadius: self.contentStackViewWidthRadius
-        )
-
-        self.contentStackViewLayer.frame = self.bounds
-        self.contentStackViewLayer.path = path.cgPath
     }
 
     // MARK: - Subscribe
@@ -448,16 +345,6 @@ public final class SparkUICard: UIControl {
             guard let self else { return }
 
             self.updateBorderRadius(border)
-
-            self._contentStackViewHeightRadius = .init(
-                wrappedValue: border.contentTopRadius,
-                traitCollection: self.traitCollection
-            )
-            self._contentStackViewWidthRadius = .init(
-                wrappedValue: border.radius,
-                traitCollection: self.traitCollection
-            )
-            self.updateContentSuperviewRadius()
         }
 
         // Colors
@@ -468,7 +355,6 @@ public final class SparkUICard: UIControl {
             self.contentStackView.backgroundColor(colors.background)
 
             self.updateBorderRadius(colors: colors)
-            self.updateBackdropGradiant(colors: colors)
         }
 
         // Dim
@@ -479,10 +365,10 @@ public final class SparkUICard: UIControl {
         }
 
         // Padding
-        self.viewModel.$padding.subscribe(in: &self.subscriptions) { [weak self] padding in
+        self.viewModel.$layout.subscribe(in: &self.subscriptions) { [weak self] layout in
             guard let self else { return }
 
-            self.updateContentPadding(padding)
+            self.updateContentPadding(layout.padding)
         }
     }
 
@@ -536,16 +422,5 @@ public final class SparkUICard: UIControl {
         }
 
         return false
-    }
-
-    // MARK: - Trait Collection
-
-    public override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
-        super.traitCollectionDidChange(previousTraitCollection)
-
-        // Update Radius
-        self._contentStackViewHeightRadius.update(traitCollection: self.traitCollection)
-        self._contentStackViewWidthRadius.update(traitCollection: self.traitCollection)
-        self.updateContentSuperviewRadius()
     }
 }

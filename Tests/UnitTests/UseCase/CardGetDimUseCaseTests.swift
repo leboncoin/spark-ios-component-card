@@ -6,29 +6,24 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 @testable import SparkComponentCard
 @testable @_spi(SI_SPI) import SparkThemingTesting
 
-final class CardGetDimUseCaseTests: XCTestCase {
+// MARK: - Tests
+
+@Suite("Card Get Dim Use Case Tests")
+struct CardGetDimUseCaseTests {
 
     // MARK: - Properties
 
-    private var useCase: CardGetDimUseCase!
-    private var theme: ThemeGeneratedMock!
-
-    // MARK: - Setup
-
-    override func setUp() {
-        super.setUp()
-
-        self.useCase = CardGetDimUseCase()
-        self.theme = ThemeGeneratedMock.mocked()
-    }
+    private let useCase = CardGetDimUseCase()
+    private let theme = ThemeGeneratedMock.mocked()
 
     // MARK: - Tests
 
-    func testExecuteWithEnabledTrue() {
+    @Test("Execute with enabled true")
+    func executeWithEnabledTrue() {
         // GIVEN
         let isEnabled = true
 
@@ -39,10 +34,11 @@ final class CardGetDimUseCaseTests: XCTestCase {
         )
 
         // THEN
-        XCTAssertEqual(dim, self.theme.dims.none)
+        #expect(dim == self.theme.dims.none)
     }
 
-    func testExecuteWithEnabledFalse() {
+    @Test("Execute with enabled false")
+    func executeWithEnabledFalse() {
         // GIVEN
         let isEnabled = false
 
@@ -53,6 +49,6 @@ final class CardGetDimUseCaseTests: XCTestCase {
         )
 
         // THEN
-        XCTAssertEqual(dim, self.theme.dims.dim3)
+        #expect(dim == self.theme.dims.dim3)
     }
 }

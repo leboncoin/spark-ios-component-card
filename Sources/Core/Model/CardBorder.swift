@@ -14,5 +14,5 @@ struct CardBorder: Equatable {
 
     var width: CGFloat = 0
     var radius: CGFloat = 0
-    var contentTopRadius: CGFloat = 0
+    var headerRadius: CGFloat = 0
 }

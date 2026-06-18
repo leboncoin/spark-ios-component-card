@@ -16,7 +16,6 @@ protocol CardGetColorsUseCaseable {
         theme: any Theme,
         intent: CardIntent,
         variant: CardVariant,
-        isBackdrop: Bool,
         isPressed: Bool
     ) -> CardColors
 }
@@ -25,21 +24,15 @@ final class CardGetColorsUseCase: CardGetColorsUseCaseable {
 
     // MARK: - Properties
 
-    private let getBackdropColorsUseCase: CardGetBackdropColorsUseCaseable
-    private let getStateFilledColorsUseCase: CardGetStateColorsUseCaseable
     private let getStateOutlinedColorsUseCase: CardGetStateColorsUseCaseable
     private let getStateTintedColorsUseCase: CardGetStateColorsUseCaseable
 
     // MARK: - Initialization
 
     init(
-        getBackdropColorsUseCase: CardGetBackdropColorsUseCaseable = CardGetBackdropColorsUseCase(),
-        getStateFilledColorsUseCase: CardGetStateColorsUseCaseable = CardGetStateFilledColorsUseCase(),
         getStateOutlinedColorsUseCase: CardGetStateColorsUseCaseable = CardGetStateOutlinedColorsUseCase(),
         getStateTintedColorsUseCase: CardGetStateColorsUseCaseable = CardGetStateTintedColorsUseCase()
     ) {
-        self.getBackdropColorsUseCase = getBackdropColorsUseCase
-        self.getStateFilledColorsUseCase = getStateFilledColorsUseCase
         self.getStateOutlinedColorsUseCase = getStateOutlinedColorsUseCase
         self.getStateTintedColorsUseCase = getStateTintedColorsUseCase
     }
@@ -50,23 +43,17 @@ final class CardGetColorsUseCase: CardGetColorsUseCaseable {
         theme: any Theme,
         intent: CardIntent,
         variant: CardVariant,
-        isBackdrop: Bool,
         isPressed: Bool
     ) -> CardColors {
         let colors = theme.colors
 
         let stateColors = switch variant {
-        case .filled:
-            self.getStateFilledColorsUseCase.execute(
-                theme: theme,
-                intent: intent
-            )
         case .outlined:
             self.getStateOutlinedColorsUseCase.execute(
                 theme: theme,
                 intent: intent
             )
-        case .tinted:
+        case .tinted, .filled:
             self.getStateTintedColorsUseCase.execute(
                 theme: theme,
                 intent: intent
@@ -75,25 +62,19 @@ final class CardGetColorsUseCase: CardGetColorsUseCaseable {
 
         let dimBackground = colors.base.surface
 
-        let backdrop = self.getBackdropColorsUseCase.execute(
-            theme: theme,
-            intent: intent,
-            isPressed: isPressed
-        )
-
         return if isPressed {
             .init(
-                background: isBackdrop ? colors.states.surfacePressed : stateColors.pressedBackground,
+                background: stateColors.pressedBackground,
+                foreground: stateColors.foreground,
                 dimBackground: dimBackground,
-                border: stateColors.pressedBorder,
-                backdrop: backdrop
+                border: stateColors.pressedBorder
             )
         } else {
             .init(
-                background: isBackdrop ? colors.base.surface : stateColors.background,
+                background: stateColors.background,
+                foreground: stateColors.foreground,
                 dimBackground: dimBackground,
-                border: stateColors.border,
-                backdrop: backdrop
+                border: stateColors.border
             )
         }
     }

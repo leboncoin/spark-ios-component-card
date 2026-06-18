@@ -17,7 +17,9 @@ final class CardViewModel: ObservableObject {
     @Published private(set) var border = CardBorder()
     @Published private(set) var colors = CardColors()
     @Published private(set) var dim: CGFloat = 0
-    @Published private(set) var padding: CGFloat = 0
+    @Published private(set) var layout = CardLayout()
+    @Published private(set) var typographies = CardTypographies()
+    @Published private(set) var headerColors = CardHeaderColors()
 
     // MARK: - Properties
 
@@ -28,7 +30,9 @@ final class CardViewModel: ObservableObject {
             self.setBorder()
             self.setColors()
             self.setDim()
-            self.setPadding()
+            self.setLayout()
+            self.setTypographies()
+            self.setHeaderColors()
         }
     }
 
@@ -37,15 +41,7 @@ final class CardViewModel: ObservableObject {
             guard oldValue != self.intent, self.alreadyUpdateAll else { return }
 
             self.setColors()
-        }
-    }
-
-    var isBackdrop: Bool? {
-        didSet {
-            guard oldValue != self.isBackdrop, self.alreadyUpdateAll else { return }
-
-            self.setBorder()
-            self.setColors()
+            self.setHeaderColors()
         }
     }
 
@@ -57,11 +53,11 @@ final class CardViewModel: ObservableObject {
         }
     }
 
-    var isPadding: Bool? {
+    var padding: CardPadding? {
         didSet {
-            guard oldValue != self.isPadding, self.alreadyUpdateAll else { return }
+            guard oldValue != self.padding, self.alreadyUpdateAll else { return }
 
-            self.setPadding()
+            self.setLayout()
         }
     }
 
@@ -79,6 +75,18 @@ final class CardViewModel: ObservableObject {
 
             self.setBorder()
             self.setColors()
+            self.setHeaderColors()
+        }
+    }
+
+    var headerPosition: CardHeaderPosition? {
+        didSet {
+            guard oldValue != self.headerPosition, self.alreadyUpdateAll else { return }
+
+            self.setBorder()
+            self.setLayout()
+            self.setTypographies()
+            self.setHeaderColors()
         }
     }
 
@@ -91,7 +99,9 @@ final class CardViewModel: ObservableObject {
     private let getColorsUseCase: any CardGetColorsUseCaseable
     private let getBorderUseCase: any CardGetBorderUseCaseable
     private let getDimUseCase: any CardGetDimUseCaseable
-    private let getPaddingUseCase: any CardGetPaddingUseCaseable
+    private let getLayoutUseCase: any CardGetLayoutUseCaseable
+    private let getTypographiesUseCase: any CardGetTypographiesUseCaseable
+    private let getHeaderColorsUseCase: any CardGetHeaderColorsUseCaseable
 
     // MARK: - Initialization
 
@@ -99,12 +109,16 @@ final class CardViewModel: ObservableObject {
         getColorsUseCase: any CardGetColorsUseCaseable = CardGetColorsUseCase(),
         getBorderUseCase: any CardGetBorderUseCaseable = CardGetBorderUseCase(),
         getDimUseCase: any CardGetDimUseCaseable = CardGetDimUseCase(),
-        getPaddingUseCase: any CardGetPaddingUseCaseable = CardGetPaddingUseCase()
+        getLayoutUseCase: any CardGetLayoutUseCaseable = CardGetLayoutUseCase(),
+        getTypographiesUseCase: any CardGetTypographiesUseCaseable = CardGetTypographiesUseCase(),
+        getHeaderColorsUseCase: any CardGetHeaderColorsUseCaseable = CardGetHeaderColorsUseCase()
     ) {
         self.getColorsUseCase = getColorsUseCase
         self.getBorderUseCase = getBorderUseCase
         self.getDimUseCase = getDimUseCase
-        self.getPaddingUseCase = getPaddingUseCase
+        self.getLayoutUseCase = getLayoutUseCase
+        self.getTypographiesUseCase = getTypographiesUseCase
+        self.getHeaderColorsUseCase = getHeaderColorsUseCase
     }
 
     // MARK: - Setup
@@ -112,22 +126,24 @@ final class CardViewModel: ObservableObject {
     func setup(
         theme: any Theme,
         intent: CardIntent,
-        isBackdrop: Bool,
         isEnabled: Bool,
-        isPadding: Bool,
-        variant: CardVariant
+        padding: CardPadding,
+        variant: CardVariant,
+        headerPosition: CardHeaderPosition
     ) {
         self.theme = theme
         self.intent = intent
-        self.isBackdrop = isBackdrop
         self.isEnabled = isEnabled
-        self.isPadding = isPadding
+        self.padding = padding
         self.variant = variant
+        self.headerPosition = headerPosition
 
         self.setBorder()
         self.setColors()
         self.setDim()
-        self.setPadding()
+        self.setLayout()
+        self.setTypographies()
+        self.setHeaderColors()
 
         self.alreadyUpdateAll = true
     }
@@ -135,22 +151,21 @@ final class CardViewModel: ObservableObject {
     // MARK: - Private Setter
 
     private func setBorder() {
-        guard let theme, let variant, let isBackdrop else { return }
+        guard let theme, let variant, let headerPosition else { return }
 
         self.border = self.getBorderUseCase.execute(
             theme: theme,
             variant: variant,
-            isBackdrop: isBackdrop
+            headerPosition: headerPosition
         )
     }
     private func setColors() {
-        guard let theme, let intent, let variant, let isBackdrop else { return }
+        guard let theme, let intent, let variant else { return }
 
         self.colors = self.getColorsUseCase.execute(
             theme: theme,
             intent: intent,
             variant: variant,
-            isBackdrop: isBackdrop,
             isPressed: self.isPressed
         )
     }
@@ -162,12 +177,33 @@ final class CardViewModel: ObservableObject {
             isEnabled: isEnabled
         )
     }
-    private func setPadding() {
-        guard let theme, let isPadding else { return }
+    private func setLayout() {
+        guard let theme, let padding, let headerPosition else { return }
 
-        self.padding = self.getPaddingUseCase.execute(
+        self.layout = self.getLayoutUseCase.execute(
             theme: theme,
-            isPadding: isPadding
+            padding: padding,
+            headerPosition: headerPosition
+        )
+    }
+
+    private func setTypographies() {
+        guard let theme, let headerPosition else { return }
+
+        self.typographies = self.getTypographiesUseCase.execute(
+            theme: theme,
+            headerPosition: headerPosition
+        )
+    }
+
+    private func setHeaderColors() {
+        guard let theme, let intent, let variant, let headerPosition else { return }
+
+        self.headerColors = self.getHeaderColorsUseCase.execute(
+            theme: theme,
+            intent: intent,
+            variant: variant,
+            headerPosition: headerPosition
         )
     }
 }
