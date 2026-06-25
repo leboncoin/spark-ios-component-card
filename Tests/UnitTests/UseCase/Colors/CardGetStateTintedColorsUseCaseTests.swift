@@ -6,29 +6,24 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 @testable import SparkComponentCard
 @testable @_spi(SI_SPI) import SparkThemingTesting
 
-final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
+// MARK: - Tests
+
+@Suite("Card Get State Tinted Colors Use Case Tests")
+struct CardGetStateTintedColorsUseCaseTests {
 
     // MARK: - Properties
 
-    private var useCase: CardGetStateTintedColorsUseCase!
-    private var theme: ThemeGeneratedMock!
-
-    // MARK: - Setup
-
-    override func setUp() {
-        super.setUp()
-
-        self.useCase = CardGetStateTintedColorsUseCase()
-        self.theme = ThemeGeneratedMock.mocked()
-    }
+    private let useCase = CardGetStateTintedColorsUseCase()
+    private let theme = ThemeGeneratedMock.mocked()
 
     // MARK: - Tests
 
-    func testExecuteWithAccentIntent() {
+    @Test("Execute with accent intent")
+    func executeWithAccentIntent() {
         // GIVEN
         let intent = CardIntent.accent
 
@@ -36,13 +31,14 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.accent.accentContainer))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.accentContainerPressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.accent.accentContainer))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.accentContainerPressed))
+        #expect(stateColors.background.equals(self.theme.colors.accent.accentContainer) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.accentContainerPressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.accent.accentContainer) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.accentContainerPressed) == true)
     }
 
-    func testExecuteWithAlertIntent() {
+    @Test("Execute with alert intent")
+    func executeWithAlertIntent() {
         // GIVEN
         let intent = CardIntent.alert
 
@@ -50,13 +46,14 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.feedback.alertContainer))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.alertContainerPressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.alertContainer))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.alertContainerPressed))
+        #expect(stateColors.background.equals(self.theme.colors.feedback.alertContainer) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.alertContainerPressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.feedback.alertContainer) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.alertContainerPressed) == true)
     }
 
-    func testExecuteWithErrorIntent() {
+    @Test("Execute with error intent")
+    func executeWithErrorIntent() {
         // GIVEN
         let intent = CardIntent.error
 
@@ -64,13 +61,14 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.feedback.errorContainer))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.errorContainerPressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.errorContainer))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.errorContainerPressed))
+        #expect(stateColors.background.equals(self.theme.colors.feedback.errorContainer) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.errorContainerPressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.feedback.errorContainer) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.errorContainerPressed) == true)
     }
 
-    func testExecuteWithInfoIntent() {
+    @Test("Execute with info intent")
+    func executeWithInfoIntent() {
         // GIVEN
         let intent = CardIntent.info
 
@@ -78,13 +76,14 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.feedback.infoContainer))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.infoContainerPressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.infoContainer))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.infoContainerPressed))
+        #expect(stateColors.background.equals(self.theme.colors.feedback.infoContainer) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.infoContainerPressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.feedback.infoContainer) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.infoContainerPressed) == true)
     }
 
-    func testExecuteWithMainIntent() {
+    @Test("Execute with main intent")
+    func executeWithMainIntent() {
         // GIVEN
         let intent = CardIntent.main
 
@@ -92,13 +91,14 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.main.mainContainer))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.mainContainerPressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.main.mainContainer))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.mainContainerPressed))
+        #expect(stateColors.background.equals(self.theme.colors.main.mainContainer) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.mainContainerPressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.main.mainContainer) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.mainContainerPressed) == true)
     }
 
-    func testExecuteWithNeutralIntent() {
+    @Test("Execute with neutral intent")
+    func executeWithNeutralIntent() {
         // GIVEN
         let intent = CardIntent.neutral
 
@@ -106,13 +106,14 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.feedback.neutralContainer))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.neutralContainerPressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.neutralContainer))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.neutralContainerPressed))
+        #expect(stateColors.background.equals(self.theme.colors.feedback.neutralContainer) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.neutralContainerPressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.feedback.neutralContainer) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.neutralContainerPressed) == true)
     }
 
-    func testExecuteWithSuccessIntent() {
+    @Test("Execute with success intent")
+    func executeWithSuccessIntent() {
         // GIVEN
         let intent = CardIntent.success
 
@@ -120,13 +121,14 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.feedback.successContainer))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.successContainerPressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.successContainer))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.successContainerPressed))
+        #expect(stateColors.background.equals(self.theme.colors.feedback.successContainer) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.successContainerPressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.feedback.successContainer) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.successContainerPressed) == true)
     }
 
-    func testExecuteWithSupportIntent() {
+    @Test("Execute with support intent")
+    func executeWithSupportIntent() {
         // GIVEN
         let intent = CardIntent.support
 
@@ -134,13 +136,14 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.support.supportContainer))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.supportContainerPressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.support.supportContainer))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.supportContainerPressed))
+        #expect(stateColors.background.equals(self.theme.colors.support.supportContainer) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.supportContainerPressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.support.supportContainer) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.supportContainerPressed) == true)
     }
 
-    func testExecuteWithSurfaceIntent() {
+    @Test("Execute with surface intent")
+    func executeWithSurfaceIntent() {
         // GIVEN
         let intent = CardIntent.surface
 
@@ -148,9 +151,9 @@ final class CardGetStateTintedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.states.surfacePressed))
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.states.surfacePressed))
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.states.surfacePressed) == true)
+        #expect(stateColors.border.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.states.surfacePressed) == true)
     }
 }

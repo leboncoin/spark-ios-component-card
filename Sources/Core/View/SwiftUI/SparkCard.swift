@@ -40,7 +40,6 @@ import SparkTheming
 ///         .sparkTheme(self.theme)
 ///         .sparkCardIntent(.success)
 ///         .sparkCardIsHighlighted(true)
-///         .sparkCardIsBackdrop(true)
 ///         .sparkCardIsPadding(true)
 ///         .sparkCardVariant(.tinted)
 ///     }
@@ -53,7 +52,6 @@ import SparkTheming
 /// - **theme** : ``sparkTheme(_:)`` (View extension)
 /// - **intent**: ``sparkCardIntent(_:)``(View extension)
 /// - **isHighlighted**: ``sparkCardIsHighlighted(_:)``(View extension)
-/// - **isBackdrop**: ``sparkCardIsBackdrop(_:)``(View extension)
 /// - **isPadding**: ``sparkCardIsPadding(_:)``(View extension)
 /// - **variant**: ``sparkCardVariant(_:)``(View extension)
 ///
@@ -69,80 +67,95 @@ import SparkTheming
 ///
 /// ## Rendering
 ///
-/// - Classic card:
-/// ![Card rendering.](card_classic.png)
+/// ### Header
 ///
-/// - With a backdrop:
-/// ![Card rendering.](card_with_backdrop.png)
+/// | Default | Is highlighted |
+/// |:---:|:---:|
+/// | ![Default](card_classic.png) | ![is highlight](card_with_highlight.png) |
 ///
-public struct SparkCard<Content>: View where Content: View {
+/// ### With Header
+///
+/// | Banner | Border |
+/// |:---:|:---:|
+/// | ![Banner header](card_with_banner_header.png) | ![Border header](card_with_border_header.png) |
+///
+public struct SparkCard<Content, Header>: View where Content: View, Header: View {
 
     // MARK: - Properties
 
     private let content: () -> Content
+    private let header: () -> Header
     private var action: (() -> Void)?
 
     @Environment(\.theme) private var theme
     @Environment(\.cardIntent) private var intent
     @Environment(\.cardIsHighlighted) private var isHighlighted
-    @Environment(\.cardIsBackdrop) private var isBackdrop
-    @Environment(\.cardIsPadding) private var isPadding
+    @Environment(\.cardPadding) private var padding
     @Environment(\.cardVariant) private var variant
+    @Environment(\.cardHeaderPosition) private var headerPosition
     @Environment(\.isEnabled) private var isEnabled
 
     @StateObject private var viewModel = CardViewModel()
 
     @State private var feedbackID: UUID = UUID()
+    @State var borderHeaderSize: CGSize = .zero
 
     // MARK: - Initialization
 
-    /// Create a card.
+    /// Create a card with header and content.
+    ///
+    /// This is the base initializer that all convenience initializers delegate to.
     ///
     /// - Parameters:
-    ///   - content: The content of the card..
+    ///   - header: The header of the card.
+    ///   - content: The content of the card.
     ///   - action: The action on tap. *Optional*. Default is **nil**.
     ///
     /// ## Example of usage
     ///
     /// ```swift
-    /// struct MyView: View {
-    ///     let theme: SparkTheming.Theme = MyTheme()
-    ///
-    ///     var body: some View {
-    ///         SparkCard(
-    ///             content: {
-    ///                 VStack(alignment: .leading) {
-    ///                     HStack {
-    ///                         Image(systemName: "info.circle")
-    ///                         Text("Welcome on Card")
-    ///                     }
-    ///
-    ///                     Text("Nam eu sapien finibus, auctor purusan varius, sagittis turpis. Sed ipsum elit, lacinia id porta ut, bibendum at risus.")
-    ///                         .multilineTextAlignment(.leading)
-    ///                 }
-    ///             }
-    ///             action: {
-    ///                 // Your optional action
-    ///             }
-    ///         )
-    ///         .sparkTheme(self.theme)
-    ///         .sparkCardIntent(.success)
-    ///         .sparkCardIsHighlighted(true)
-    ///         .sparkCardIsBackdrop(true)
-    ///         .sparkCardIsPadding(true)
-    ///         .sparkCardVariant(.tinted)
+    /// SparkCard(
+    ///     header: {
+    ///         HStack {
+    ///             Image(systemName: "star.fill")
+    ///             Text("Premium Content")
+    ///         }
+    ///     },
+    ///     content: {
+    ///         VStack(alignment: .leading) {
+    ///             Text("This is a card with a custom header.")
+    ///                 .multilineTextAlignment(.leading)
+    ///         }
+    ///     },
+    ///     action: {
+    ///         // Handle card tap
     ///     }
-    /// }
+    /// )
+    /// .sparkTheme(self.theme)
+    /// .sparkCardIntent(.main)
+    /// .sparkCardHeaderPosition(.banner)
     /// ```
     ///
     /// ## Rendering
     ///
-    /// ![TextLink rendering.](card_classic.png)
-    /// 
+    /// ### Header
+    ///
+    /// | Default | Is highlighted |
+    /// |:---:|:---:|
+    /// | ![Default](card_classic.png) | ![is highlight](card_with_highlight.png) |
+    ///
+    /// ### With Header
+    ///
+    /// | Banner | Border |
+    /// |:---:|:---:|
+    /// | ![Banner header](card_with_banner_header.png) | ![Border header](card_with_border_header.png) |
+    ///
     public init(
+        @ViewBuilder header: @escaping () -> Header,
         @ViewBuilder content: @escaping () -> Content,
         action: (() -> Void)? = nil
     ) {
+        self.header = header
         self.content = content
         self.action = action
     }
@@ -168,10 +181,10 @@ public struct SparkCard<Content>: View where Content: View {
             self.viewModel.setup(
                 theme: self.theme.value,
                 intent: self.intent,
-                isBackdrop: self.isBackdrop,
                 isEnabled: self.isEnabled,
-                isPadding: self.isPadding,
-                variant: self.variant
+                padding: self.padding,
+                variant: self.variant,
+                headerPosition: self.headerPosition
             )
         }
         .onChange(of: self.theme) { theme in
@@ -180,46 +193,37 @@ public struct SparkCard<Content>: View where Content: View {
         .onChange(of: self.intent) { intent in
             self.viewModel.intent = intent
         }
-        .onChange(of: self.isBackdrop) { isBackdrop in
-            self.viewModel.isBackdrop = isBackdrop
-        }
         .onChange(of: self.isEnabled) { isEnabled in
             self.viewModel.isEnabled = isEnabled
         }
-        .onChange(of: self.isPadding) { isPadding in
-            self.viewModel.isPadding = isPadding
+        .onChange(of: self.padding) { padding in
+            self.viewModel.padding = padding
         }
         .onChange(of: self.variant) { variant in
             self.viewModel.variant = variant
         }
+        .onChange(of: self.headerPosition) { headerPosition in
+            self.viewModel.headerPosition = headerPosition
+        }
     }
 
     private func mainContent() -> some View {
-        VStack(alignment: .leading, spacing: CardConstants.spacing) {
-            // Backdrop
-            if self.isBackdrop {
-                ZStack {
-                    Rectangle()
-                        .fill(self.viewModel.colors.backdrop.background)
-
-                    Rectangle()
-                        .fill(
-                            LinearGradient(
-                                gradient: .init(colors: self.viewModel.colors.backdrop.colors),
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                }
-                .frame(height: CardConstants.backdropHeight)
-                .accessibilityHidden(true)
+        VStack(spacing: .zero) {
+            // Header
+            if self.headerPosition == .banner {
+                self.stylizedHeader()
             }
 
             // Content
-            CardContentView(
-                viewModel: self.viewModel,
-                content: self.content
-            )
+            self.content()
+                .foregroundStyle(self.viewModel.colors.foreground)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(
+                    .top,
+                    self.viewModel.layout.isHeaderBottonPadding ? self.borderHeaderSize.height / 2 : 0
+                )
+                .sparkPadding(self.viewModel.layout.padding)
+
         }
         .background(self.viewModel.colors.background)
         .sparkBorder(
@@ -228,6 +232,19 @@ public struct SparkCard<Content>: View where Content: View {
             isHighlighted: self.isHighlighted,
             colorToken: self.viewModel.colors.border
         )
+        .overlay(alignment: .top) {
+
+            if self.headerPosition == .border {
+                self.stylizedHeader()
+                    .sparkPadding(.horizontal, self.viewModel.layout.padding)
+                    .offset(y: -self.borderHeaderSize.height / 2)
+                    .onGeometryChange(for: CGSize.self) { proxy in
+                        proxy.size
+                    } action: { newValue in
+                        self.borderHeaderSize = newValue
+                    }
+            }
+        }
         .dimmedOverlay(self.viewModel.dim) {
             self.viewModel.colors.dimBackground.color
                 .sparkCornerRadius(
@@ -236,13 +253,24 @@ public struct SparkCard<Content>: View where Content: View {
                 )
         }
     }
-}
 
-// MARK: - Extension
+    private func stylizedHeader() -> some View {
+        HStack(spacing: .zero) {
+            if self.headerPosition.betweenSpaces {
+                Spacer()
+            }
 
-private extension CardBackdropColors {
+            self.header()
+                .foregroundStyle(self.viewModel.headerColors.foreground)
+                .font(self.viewModel.typographies.headerFontToken)
+                .sparkPadding(.vertical, self.viewModel.layout.headerVerticalPadding)
+                .sparkPadding(.horizontal, self.viewModel.layout.headerHorizontalPadding)
 
-    var colors: [Color] {
-        return [self.start, self.end].map { $0.color }
+            if self.headerPosition.betweenSpaces {
+                Spacer()
+            }
+        }
+        .background(self.viewModel.headerColors.background)
+        .sparkCornerRadius(self.viewModel.border.headerRadius)
     }
 }

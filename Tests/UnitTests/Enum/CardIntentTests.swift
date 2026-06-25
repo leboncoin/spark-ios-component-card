@@ -6,13 +6,17 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 @testable import SparkComponentCard
 
-final class CardIntentTests: XCTestCase {
+// MARK: - Tests
+
+@Suite("CardIntent Tests")
+struct CardIntentTests {
 
     // MARK: - Tests
 
+    @Test("Test all cases")
     func testAllCases() {
         // GIVEN / WHEN
         let expectedCases: [CardIntent] = [
@@ -28,12 +32,13 @@ final class CardIntentTests: XCTestCase {
         ]
 
         // THEN
-        XCTAssertEqual(CardIntent.allCases, expectedCases)
-        XCTAssertEqual(CardIntent.allCases.count, 9)
+        #expect(CardIntent.allCases == expectedCases)
+        #expect(CardIntent.allCases.count == 9)
     }
 
+    @Test("Test default value")
     func testDefaultValue() {
         // GIVEN / WHEN / THEN
-        XCTAssertEqual(CardIntent.default, .surface)
+        #expect(CardIntent.default == .surface)
     }
 }

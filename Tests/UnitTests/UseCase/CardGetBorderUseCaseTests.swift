@@ -6,133 +6,133 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 @testable import SparkComponentCard
 @testable @_spi(SI_SPI) import SparkThemingTesting
 
-final class CardGetBorderUseCaseTests: XCTestCase {
+// MARK: - Tests
+
+@Suite("Card Get Border Use Case Tests")
+struct CardGetBorderUseCaseTests {
 
     // MARK: - Properties
 
-    private var useCase: CardGetBorderUseCase!
-    private var theme: ThemeGeneratedMock!
-
-    // MARK: - Setup
-
-    override func setUp() {
-        super.setUp()
-
-        self.useCase = CardGetBorderUseCase()
-        self.theme = ThemeGeneratedMock.mocked()
-    }
+    private let useCase = CardGetBorderUseCase()
+    private let theme = ThemeGeneratedMock.mocked()
 
     // MARK: - Tests
 
-    func testExecuteWithOutlinedVariantAndWithBackdrop() {
+    @Test("Execute with outlined variant and banner position")
+    func executeWithOutlinedVariantAndBannerPosition() {
         // GIVEN
         let variant = CardVariant.outlined
-        let isBackdrop = true
+        let headerPosition = CardHeaderPosition.banner
 
         // WHEN
         let border = self.useCase.execute(
             theme: self.theme,
             variant: variant,
-            isBackdrop: isBackdrop
+            headerPosition: headerPosition
         )
 
         // THEN
-        XCTAssertEqual(border.width, self.theme.border.width.small)
-        XCTAssertEqual(border.radius, self.theme.border.radius.large)
-        XCTAssertEqual(border.contentTopRadius, self.theme.border.radius.medium)
+        #expect(border.width == self.theme.border.width.small)
+        #expect(border.radius == self.theme.border.radius.large)
+        #expect(border.headerRadius == self.theme.border.radius.none)
     }
 
-    func testExecuteWithOutlinedVariantAndWithoutBackdrop() {
+    @Test("Execute with outlined variant and border position")
+    func executeWithOutlinedVariantAndBorderPosition() {
         // GIVEN
         let variant = CardVariant.outlined
-        let isBackdrop = false
+        let headerPosition = CardHeaderPosition.border
 
         // WHEN
         let border = self.useCase.execute(
             theme: self.theme,
             variant: variant,
-            isBackdrop: isBackdrop
+            headerPosition: headerPosition
         )
 
         // THEN
-        XCTAssertEqual(border.width, self.theme.border.width.small)
-        XCTAssertEqual(border.radius, self.theme.border.radius.large)
-        XCTAssertEqual(border.contentTopRadius, self.theme.border.radius.large)
+        #expect(border.width == self.theme.border.width.small)
+        #expect(border.radius == self.theme.border.radius.large)
+        #expect(border.headerRadius == self.theme.border.radius.large)
     }
 
-    func testExecuteWithFilledVariantAndWithBackdrop() {
+    @Test("Execute with filled variant and banner position")
+    func executeWithFilledVariantAndBannerPosition() {
         // GIVEN
         let variant = CardVariant.filled
-        let isBackdrop = true
+        let headerPosition = CardHeaderPosition.banner
 
         // WHEN
         let border = self.useCase.execute(
             theme: self.theme,
             variant: variant,
-            isBackdrop: isBackdrop
+            headerPosition: headerPosition
         )
 
         // THEN
-        XCTAssertEqual(border.width, 0)
-        XCTAssertEqual(border.radius, self.theme.border.radius.large)
-        XCTAssertEqual(border.contentTopRadius, self.theme.border.radius.medium)
+        #expect(border.width == self.theme.border.width.none)
+        #expect(border.radius == self.theme.border.radius.large)
+        #expect(border.headerRadius == self.theme.border.radius.none)
     }
 
-    func testExecuteWithFilledVariantAndWithoutBackdrop() {
+    @Test("Execute with filled variant and border position")
+    func executeWithFilledVariantAndBorderPosition() {
         // GIVEN
         let variant = CardVariant.filled
-        let isBackdrop = false
+        let headerPosition = CardHeaderPosition.border
 
         // WHEN
         let border = self.useCase.execute(
             theme: self.theme,
             variant: variant,
-            isBackdrop: isBackdrop
+            headerPosition: headerPosition
         )
 
         // THEN
-        XCTAssertEqual(border.width, 0)
-        XCTAssertEqual(border.radius, self.theme.border.radius.large)
-        XCTAssertEqual(border.contentTopRadius, self.theme.border.radius.large)
+        #expect(border.width == self.theme.border.width.none)
+        #expect(border.radius == self.theme.border.radius.large)
+        #expect(border.headerRadius == self.theme.border.radius.large)
     }
 
-    func testExecuteWithTintedVariantAndWithBackdrop() {
+    @Test("Execute with tinted variant and banner position")
+    func executeWithTintedVariantAndBannerPosition() {
         // GIVEN
         let variant = CardVariant.tinted
-        let isBackdrop = true
+        let headerPosition = CardHeaderPosition.banner
 
         // WHEN
         let border = self.useCase.execute(
             theme: self.theme,
             variant: variant,
-            isBackdrop: isBackdrop
+            headerPosition: headerPosition
         )
 
         // THEN
-        XCTAssertEqual(border.width, 0)
-        XCTAssertEqual(border.radius, self.theme.border.radius.large)
-        XCTAssertEqual(border.contentTopRadius, self.theme.border.radius.medium)
+        #expect(border.width == self.theme.border.width.none)
+        #expect(border.radius == self.theme.border.radius.large)
+        #expect(border.headerRadius == self.theme.border.radius.none)
     }
 
-    func testExecuteWithTintedVariantAndWithoutBackdrop() {
+    @Test("Execute with tinted variant and border position")
+    func executeWithTintedVariantAndBorderPosition() {
         // GIVEN
         let variant = CardVariant.tinted
-        let isBackdrop = false
+        let headerPosition = CardHeaderPosition.border
 
         // WHEN
         let border = self.useCase.execute(
             theme: self.theme,
             variant: variant,
-            isBackdrop: isBackdrop
+            headerPosition: headerPosition
         )
 
         // THEN
-        XCTAssertEqual(border.width, 0)
-        XCTAssertEqual(border.radius, self.theme.border.radius.large)
-        XCTAssertEqual(border.contentTopRadius, self.theme.border.radius.large)
+        #expect(border.width == self.theme.border.width.none)
+        #expect(border.radius == self.theme.border.radius.large)
+        #expect(border.headerRadius == self.theme.border.radius.large)
     }
 }

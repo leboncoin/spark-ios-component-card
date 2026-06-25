@@ -26,6 +26,16 @@ let package = Package(
            /*version*/ "0.0.1"..."999.999.999"
        ),
        .package(
+           url: "https://github.com/leboncoin/spark-ios-component-button.git",
+           // path: "../spark-ios-component-button"
+           /*version*/ "0.0.1"..."999.999.999"
+       ),
+       .package(
+           url: "https://github.com/leboncoin/spark-ios-component-text-link.git",
+           // path: "../spark-ios-component-text-link"
+           /*version*/ "0.0.1"..."999.999.999"
+       ),
+       .package(
            url: "https://github.com/leboncoin/spark-ios-theming.git",
            // path: "../spark-ios-theming"
            /*version*/ "0.0.1"..."999.999.999"
@@ -38,6 +48,14 @@ let package = Package(
                 .product(
                     name: "SparkCommon",
                     package: "spark-ios-common"
+                ),
+                .product(
+                    name: "SparkComponentButton",
+                    package: "spark-ios-component-button"
+                ),
+                .product(
+                    name: "SparkComponentTextLink",
+                    package: "spark-ios-component-text-link"
                 ),
                 .product(
                     name: "SparkTheming",

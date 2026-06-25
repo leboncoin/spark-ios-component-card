@@ -6,114 +6,208 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 @testable import SparkComponentCard
 @_spi(SI_SPI) import SparkThemingTesting
 @_spi(SI_SPI) import SparkTheming
 
-final class CardColorsTests: XCTestCase {
+// MARK: - Tests
 
-    // MARK: - Tests
+@Suite("Card Colors Tests")
+struct CardColorsTests {
 
-    func testInitialization() {
+    @Test("Default initialization with clear tokens")
+    func defaultInitialization() {
         // GIVEN / WHEN
         let colors = CardColors()
 
         // THEN
-        XCTAssertTrue(colors.background is ColorTokenClear)
-        XCTAssertTrue(colors.dimBackground is ColorTokenClear)
-        XCTAssertTrue(colors.border is ColorTokenClear)
-        XCTAssertEqual(colors.backdrop, CardBackdropColors())
+        #expect(colors.background is ColorTokenClear)
+        #expect(colors.foreground is ColorTokenClear)
+        #expect(colors.dimBackground is ColorTokenClear)
+        #expect(colors.border is ColorTokenClear)
     }
 
-    func testCustomInitialization() {
+    @Test("Custom initialization with specific tokens")
+    func customInitialization() {
         // GIVEN
         let backgroundToken = ColorTokenGeneratedMock.red()
+        let foregroundToken = ColorTokenGeneratedMock.green()
         let dimBackgroundToken = ColorTokenGeneratedMock.yellow()
         let borderToken = ColorTokenGeneratedMock.blue()
-        let backdrop = CardBackdropColors(
-            start: ColorTokenGeneratedMock.random(),
-            end: ColorTokenGeneratedMock.random()
-        )
 
         // WHEN
         let colors = CardColors(
             background: backgroundToken,
+            foreground: foregroundToken,
             dimBackground: dimBackgroundToken,
-            border: borderToken,
-            backdrop: backdrop
+            border: borderToken
         )
 
         // THEN
-        XCTAssertTrue(colors.background.equals(backgroundToken))
-        XCTAssertTrue(colors.dimBackground.equals(dimBackgroundToken))
-        XCTAssertTrue(colors.border.equals(borderToken))
-        XCTAssertEqual(colors.backdrop, backdrop)
+        #expect(colors.background.equals(backgroundToken) == true)
+        #expect(colors.foreground.equals(foregroundToken) == true)
+        #expect(colors.dimBackground.equals(dimBackgroundToken) == true)
+        #expect(colors.border.equals(borderToken) == true)
     }
 
-    func testEquatable() {
+    @Test("Equality when same values")
+    func equalityWhenSameValues() {
         // GIVEN
         let backgroundToken1 = ColorTokenGeneratedMock.red()
+        let foregroundToken1 = ColorTokenGeneratedMock.green()
         let dimBackgroundToken1 = ColorTokenGeneratedMock.purple()
         let borderToken1 = ColorTokenGeneratedMock.blue()
-        let backdrop1 = CardBackdropColors(
-            start: ColorTokenGeneratedMock.green(),
-            end: ColorTokenGeneratedMock.red()
-        )
 
         let backgroundToken2 = ColorTokenGeneratedMock.red()
+        let foregroundToken2 = ColorTokenGeneratedMock.green()
         let dimBackgroundToken2 = ColorTokenGeneratedMock.purple()
         let borderToken2 = ColorTokenGeneratedMock.blue()
-        let backdrop2 = CardBackdropColors(
-            start: ColorTokenGeneratedMock.green(),
-            end: ColorTokenGeneratedMock.red()
+
+        let colors1 = CardColors(
+            background: backgroundToken1,
+            foreground: foregroundToken1,
+            dimBackground: dimBackgroundToken1,
+            border: borderToken1
         )
-
-        let differentBackgroundToken = ColorTokenGeneratedMock.green()
-        let differentDimBackgroundToken = ColorTokenGeneratedMock.yellow()
-        let differentBorder = ColorTokenGeneratedMock.green()
-        let differentBackdrop = CardBackdropColors(
-            start: ColorTokenGeneratedMock.yellow(),
-            end: ColorTokenGeneratedMock.yellow()
+        let colors2 = CardColors(
+            background: backgroundToken2,
+            foreground: foregroundToken2,
+            dimBackground: dimBackgroundToken2,
+            border: borderToken2
         )
-
-        let colors1 = CardColors(background: backgroundToken1, dimBackground: dimBackgroundToken1, border: borderToken1, backdrop: backdrop1)
-        let colors2 = CardColors(background: backgroundToken2, dimBackground: dimBackgroundToken2, border: borderToken2, backdrop: backdrop2)
-
-        let colors3 = CardColors(background: differentBackgroundToken, dimBackground: dimBackgroundToken1, border: borderToken1, backdrop: backdrop1)
-        let colors4 = CardColors(background: backgroundToken1, dimBackground: differentDimBackgroundToken, border: borderToken1, backdrop: backdrop1)
-        let colors5 = CardColors(background: backgroundToken1, dimBackground: dimBackgroundToken1, border: differentBorder, backdrop: backdrop1)
-        let colors6 = CardColors(background: backgroundToken1, dimBackground: dimBackgroundToken1, border: borderToken1, backdrop: differentBackdrop)
 
         // WHEN / THEN
-        XCTAssertEqual(colors1, colors2)
-        XCTAssertNotEqual(colors1, colors3)
-        XCTAssertNotEqual(colors1, colors4)
-        XCTAssertNotEqual(colors1, colors5)
-        XCTAssertNotEqual(colors1, colors6)
+        #expect(colors1 == colors2)
     }
 
-    func testPropertyMutation() {
+    @Test("Inequality when different background")
+    func inequalityWhenDifferentBackground() {
+        // GIVEN
+        let backgroundToken1 = ColorTokenGeneratedMock.red()
+        let foregroundToken1 = ColorTokenGeneratedMock.green()
+        let dimBackgroundToken1 = ColorTokenGeneratedMock.purple()
+        let borderToken1 = ColorTokenGeneratedMock.blue()
+
+        let differentBackgroundToken = ColorTokenGeneratedMock.yellow()
+
+        let colors1 = CardColors(
+            background: backgroundToken1,
+            foreground: foregroundToken1,
+            dimBackground: dimBackgroundToken1,
+            border: borderToken1
+        )
+        let colors3 = CardColors(
+            background: differentBackgroundToken,
+            foreground: foregroundToken1,
+            dimBackground: dimBackgroundToken1,
+            border: borderToken1
+        )
+
+        // WHEN / THEN
+        #expect(colors1 != colors3)
+    }
+
+    @Test("Inequality when different foreground")
+    func inequalityWhenDifferentForeground() {
+        // GIVEN
+        let backgroundToken1 = ColorTokenGeneratedMock.red()
+        let foregroundToken1 = ColorTokenGeneratedMock.green()
+        let dimBackgroundToken1 = ColorTokenGeneratedMock.purple()
+        let borderToken1 = ColorTokenGeneratedMock.blue()
+
+        let differentForegroundToken = ColorTokenGeneratedMock.orange()
+
+        let colors1 = CardColors(
+            background: backgroundToken1,
+            foreground: foregroundToken1,
+            dimBackground: dimBackgroundToken1,
+            border: borderToken1
+        )
+        let colors4 = CardColors(
+            background: backgroundToken1,
+            foreground: differentForegroundToken,
+            dimBackground: dimBackgroundToken1,
+            border: borderToken1
+        )
+
+        // WHEN / THEN
+        #expect(colors1 != colors4)
+    }
+
+    @Test("Inequality when different dim background")
+    func inequalityWhenDifferentDimBackground() {
+        // GIVEN
+        let backgroundToken1 = ColorTokenGeneratedMock.red()
+        let foregroundToken1 = ColorTokenGeneratedMock.green()
+        let dimBackgroundToken1 = ColorTokenGeneratedMock.purple()
+        let borderToken1 = ColorTokenGeneratedMock.blue()
+
+        let differentDimBackgroundToken = ColorTokenGeneratedMock.blue()
+
+        let colors1 = CardColors(
+            background: backgroundToken1,
+            foreground: foregroundToken1,
+            dimBackground: dimBackgroundToken1,
+            border: borderToken1
+        )
+        let colors5 = CardColors(
+            background: backgroundToken1,
+            foreground: foregroundToken1,
+            dimBackground: differentDimBackgroundToken,
+            border: borderToken1
+        )
+
+        // WHEN / THEN
+        #expect(colors1 != colors5)
+    }
+
+    @Test("Inequality when different border")
+    func inequalityWhenDifferentBorder() {
+        // GIVEN
+        let backgroundToken1 = ColorTokenGeneratedMock.red()
+        let foregroundToken1 = ColorTokenGeneratedMock.green()
+        let dimBackgroundToken1 = ColorTokenGeneratedMock.purple()
+        let borderToken1 = ColorTokenGeneratedMock.blue()
+
+        let differentBorderToken = ColorTokenGeneratedMock.random()
+
+        let colors1 = CardColors(
+            background: backgroundToken1,
+            foreground: foregroundToken1,
+            dimBackground: dimBackgroundToken1,
+            border: borderToken1
+        )
+        let colors6 = CardColors(
+            background: backgroundToken1,
+            foreground: foregroundToken1,
+            dimBackground: dimBackgroundToken1,
+            border: differentBorderToken
+        )
+
+        // WHEN / THEN
+        #expect(colors1 != colors6)
+    }
+
+    @Test("Property mutation")
+    func propertyMutation() {
         // GIVEN
         var colors = CardColors()
         let newBackgroundToken = ColorTokenGeneratedMock.yellow()
+        let newForegroundToken = ColorTokenGeneratedMock.blue()
         let newDimBackgroundToken = ColorTokenGeneratedMock.red()
         let newBorderToken = ColorTokenGeneratedMock.purple()
-        let newBackdrop = CardBackdropColors(
-            start: ColorTokenGeneratedMock.yellow(),
-            end: ColorTokenGeneratedMock.yellow()
-        )
 
         // WHEN
         colors.background = newBackgroundToken
+        colors.foreground = newForegroundToken
         colors.dimBackground = newDimBackgroundToken
         colors.border = newBorderToken
-        colors.backdrop = newBackdrop
 
         // THEN
-        XCTAssertTrue(colors.background.equals(newBackgroundToken))
-        XCTAssertTrue(colors.dimBackground.equals(newDimBackgroundToken))
-        XCTAssertTrue(colors.border.equals(newBorderToken))
-        XCTAssertEqual(colors.backdrop, newBackdrop)
+        #expect(colors.background.equals(newBackgroundToken) == true)
+        #expect(colors.foreground.equals(newForegroundToken) == true)
+        #expect(colors.dimBackground.equals(newDimBackgroundToken) == true)
+        #expect(colors.border.equals(newBorderToken) == true)
     }
 }

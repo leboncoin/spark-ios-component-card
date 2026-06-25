@@ -6,52 +6,62 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 
 @testable import SparkComponentCard
 @_spi(SI_SPI) @testable import SparkComponentCardTesting
 @_spi(SI_SPI) import SparkThemingTesting
 @_spi(SI_SPI) import SparkCommonTesting
 import SparkTheming
+import Foundation
 
-final class CardViewModelTests: XCTestCase {
+// MARK: - Tests
+
+@Suite("CardViewModel Tests")
+struct CardViewModelTests {
 
     // MARK: - Initialization
 
-    func test_initialization_shouldUseDefaultValues() {
+    @Test("Initialization should use default values")
+    func initialization_shouldUseDefaultValues() {
         // GIVEN / WHEN
         let stub = Stub()
         let viewModel = stub.viewModel
 
         // THEN
-        XCTAssertNil(viewModel.theme)
-        XCTAssertNil(viewModel.intent)
-        XCTAssertNil(viewModel.isBackdrop)
-        XCTAssertNil(viewModel.isEnabled)
-        XCTAssertNil(viewModel.isPadding)
-        XCTAssertNil(viewModel.variant)
-        XCTAssertFalse(viewModel.isPressed)
+        #expect(viewModel.theme == nil)
+        #expect(viewModel.intent == nil)
+        #expect(viewModel.isEnabled == nil)
+        #expect(viewModel.padding == nil)
+        #expect(viewModel.variant == nil)
+        #expect(viewModel.headerPosition == nil)
+        #expect(viewModel.isPressed == false)
 
-        XCTAssertEqualToExpected(
+        expectEqualToExpected(
             on: stub,
             otherBorder: CardBorder(),
             otherColors: CardColors(),
             otherDim: .zero,
-            otherPadding: .zero
+            otherLayout: CardLayout(),
+            otherTypographies: CardTypographies(),
+            otherHeaderColors: CardHeaderColors()
         )
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getBorderUseCase: true,
             getColorsUseCase: true,
             getDimUseCase: true,
-            getPaddingUseCase: true
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true,
+            getHeaderColorsUseCase: true
         )
     }
 
     // MARK: - Setup
 
-    func test_setup_shouldCallAllUseCases() {
+    @Test("Setup should call all use cases")
+    func setup_shouldCallAllUseCases() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -60,45 +70,62 @@ final class CardViewModelTests: XCTestCase {
         viewModel.setup(stub: stub)
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        CardGetBorderUseCaseableMockTest.XCTAssert(
+        CardGetBorderUseCaseableMockTest.expect(
             stub.getBorderUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenVariant: stub.givenVariant,
-            givenIsBackdrop: stub.givenIsBackdrop,
+            givenHeaderPosition: stub.givenHeaderPosition,
             expectedReturnValue: stub.expectedBorder
         )
-        CardGetColorsUseCaseableMockTest.XCTAssert(
+        CardGetColorsUseCaseableMockTest.expect(
             stub.getColorsUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenIntent: stub.givenIntent,
             givenVariant: stub.givenVariant,
-            givenIsBackdrop: stub.givenIsBackdrop,
             givenIsPressed: viewModel.isPressed,
             expectedReturnValue: stub.expectedColors
         )
-        CardGetDimUseCaseableMockTest.XCTAssert(
+        CardGetDimUseCaseableMockTest.expect(
             stub.getDimUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenIsEnabled: stub.givenIsEnabled,
             expectedReturnValue: stub.expectedDim
         )
-        CardGetPaddingUseCaseableMockTest.XCTAssert(
-            stub.getPaddingUseCaseMock,
+        CardGetLayoutUseCaseableMockTest.expect(
+            stub.getLayoutUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
-            givenIsPadding: stub.givenIsPadding,
-            expectedReturnValue: stub.expectedPadding
+            givenPadding: stub.givenPadding,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedLayout
+        )
+        CardGetTypographiesUseCaseableMockTest.expect(
+            stub.getTypographiesUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedTypographies
+        )
+        CardGetHeaderColorsUseCaseableMockTest.expect(
+            stub.getHeaderColorsUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenIntent: stub.givenIntent,
+            givenVariant: stub.givenVariant,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedHeaderColors
         )
     }
 
     // MARK: - Property Changes
 
-    func test_themeChanged_shouldUpdateDependentProperties() {
+    @Test("Theme changed should update dependent properties")
+    func themeChanged_shouldUpdateDependentProperties() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -112,43 +139,60 @@ final class CardViewModelTests: XCTestCase {
         viewModel.theme = newTheme
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        CardGetBorderUseCaseableMockTest.XCTAssert(
+        CardGetBorderUseCaseableMockTest.expect(
             stub.getBorderUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: newTheme,
             givenVariant: stub.givenVariant,
-            givenIsBackdrop: stub.givenIsBackdrop,
+            givenHeaderPosition: stub.givenHeaderPosition,
             expectedReturnValue: stub.expectedBorder
         )
-        CardGetColorsUseCaseableMockTest.XCTAssert(
+        CardGetColorsUseCaseableMockTest.expect(
             stub.getColorsUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: newTheme,
             givenIntent: stub.givenIntent,
             givenVariant: stub.givenVariant,
-            givenIsBackdrop: stub.givenIsBackdrop,
             givenIsPressed: viewModel.isPressed,
             expectedReturnValue: stub.expectedColors
         )
-        CardGetDimUseCaseableMockTest.XCTAssert(
+        CardGetDimUseCaseableMockTest.expect(
             stub.getDimUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: newTheme,
             givenIsEnabled: stub.givenIsEnabled,
             expectedReturnValue: stub.expectedDim
         )
-        CardGetPaddingUseCaseableMockTest.XCTAssert(
-            stub.getPaddingUseCaseMock,
+        CardGetLayoutUseCaseableMockTest.expect(
+            stub.getLayoutUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: newTheme,
-            givenIsPadding: stub.givenIsPadding,
-            expectedReturnValue: stub.expectedPadding
+            givenPadding: stub.givenPadding,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedLayout
+        )
+        CardGetTypographiesUseCaseableMockTest.expect(
+            stub.getTypographiesUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: newTheme,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedTypographies
+        )
+        CardGetHeaderColorsUseCaseableMockTest.expect(
+            stub.getHeaderColorsUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: newTheme,
+            givenIntent: stub.givenIntent,
+            givenVariant: stub.givenVariant,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedHeaderColors
         )
     }
 
-    func test_intentChanged_shouldUpdateColorsOnly() {
+    @Test("Intent changed should update colors and header colors")
+    func intentChanged_shouldUpdateColorsAndHeaderColors() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -162,71 +206,38 @@ final class CardViewModelTests: XCTestCase {
         viewModel.intent = newIntent
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        CardGetColorsUseCaseableMockTest.XCTAssert(
+        CardGetColorsUseCaseableMockTest.expect(
             stub.getColorsUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenIntent: newIntent,
             givenVariant: stub.givenVariant,
-            givenIsBackdrop: stub.givenIsBackdrop,
             givenIsPressed: viewModel.isPressed,
             expectedReturnValue: stub.expectedColors
         )
+        CardGetHeaderColorsUseCaseableMockTest.expect(
+            stub.getHeaderColorsUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenIntent: newIntent,
+            givenVariant: stub.givenVariant,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedHeaderColors
+        )
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getBorderUseCase: true,
             getDimUseCase: true,
-            getPaddingUseCase: true
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true
         )
     }
 
-    func test_isBackdropChanged_shouldUpdateColorOnly() {
-        // GIVEN
-        let stub = Stub()
-        let viewModel = stub.viewModel
-
-        viewModel.setup(stub: stub)
-        stub.resetMockedData()
-
-        let newIsBackdrop = !stub.givenIsBackdrop
-
-        // WHEN
-        viewModel.isBackdrop = newIsBackdrop
-
-        // THEN
-        XCTAssertEqualToExpected(on: stub)
-
-        CardGetBorderUseCaseableMockTest.XCTAssert(
-            stub.getBorderUseCaseMock,
-            expectedNumberOfCalls: 1,
-            givenTheme: stub.givenTheme,
-            givenVariant: stub.givenVariant,
-            givenIsBackdrop: newIsBackdrop,
-            expectedReturnValue: stub.expectedBorder
-        )
-
-        CardGetColorsUseCaseableMockTest.XCTAssert(
-            stub.getColorsUseCaseMock,
-            expectedNumberOfCalls: 1,
-            givenTheme: stub.givenTheme,
-            givenIntent: stub.givenIntent,
-            givenVariant: stub.givenVariant,
-            givenIsBackdrop: newIsBackdrop,
-            givenIsPressed: stub.givenIsPressed,
-            expectedReturnValue: stub.expectedColors
-        )
-
-        XCTAssertNotCalled(
-            on: stub,
-            getDimUseCase: true,
-            getPaddingUseCase: true
-        )
-    }
-
-    func test_isEnabledChanged_shouldUpdateDimOnly() {
+    @Test("IsEnabled changed should update dim only")
+    func isEnabledChanged_shouldUpdateDimOnly() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -240,9 +251,9 @@ final class CardViewModelTests: XCTestCase {
         viewModel.isEnabled = newIsEnabled
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        CardGetDimUseCaseableMockTest.XCTAssert(
+        CardGetDimUseCaseableMockTest.expect(
             stub.getDimUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
@@ -250,15 +261,18 @@ final class CardViewModelTests: XCTestCase {
             expectedReturnValue: stub.expectedDim
         )
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getBorderUseCase: true,
             getColorsUseCase: true,
-            getPaddingUseCase: true
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true,
+            getHeaderColorsUseCase: true
         )
     }
 
-    func test_isPaddingChanged_shouldUpdatePaddingOnly() {
+    @Test("Padding changed should update layout only")
+    func paddingChanged_shouldUpdateLayoutOnly() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -266,31 +280,35 @@ final class CardViewModelTests: XCTestCase {
         viewModel.setup(stub: stub)
         stub.resetMockedData()
 
-        let newIsPadding = !stub.givenIsPadding
+        let newPadding: CardPadding = .none
 
         // WHEN
-        viewModel.isPadding = newIsPadding
+        viewModel.padding = newPadding
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        CardGetPaddingUseCaseableMockTest.XCTAssert(
-            stub.getPaddingUseCaseMock,
+        CardGetLayoutUseCaseableMockTest.expect(
+            stub.getLayoutUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
-            givenIsPadding: newIsPadding,
-            expectedReturnValue: stub.expectedPadding
+            givenPadding: newPadding,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedLayout
         )
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getBorderUseCase: true,
             getColorsUseCase: true,
-            getDimUseCase: true
+            getDimUseCase: true,
+            getTypographiesUseCase: true,
+            getHeaderColorsUseCase: true
         )
     }
 
-    func test_isPressedChanged_shouldUpdateColorsOnly() {
+    @Test("IsPressed changed should update colors only")
+    func isPressedChanged_shouldUpdateColorsOnly() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -304,28 +322,30 @@ final class CardViewModelTests: XCTestCase {
         viewModel.isPressed = newIsPressed
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        CardGetColorsUseCaseableMockTest.XCTAssert(
+        CardGetColorsUseCaseableMockTest.expect(
             stub.getColorsUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenIntent: stub.givenIntent,
             givenVariant: stub.givenVariant,
-            givenIsBackdrop: stub.givenIsBackdrop,
             givenIsPressed: newIsPressed,
             expectedReturnValue: stub.expectedColors
         )
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getBorderUseCase: true,
             getDimUseCase: true,
-            getPaddingUseCase: true
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true,
+            getHeaderColorsUseCase: true
         )
     }
 
-    func test_variantChanged_shouldUpdateBorderAndColors() {
+    @Test("Variant changed should update colors and header colors")
+    func variantChanged_shouldUpdateColorsAndHeaderColors() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -333,41 +353,107 @@ final class CardViewModelTests: XCTestCase {
         viewModel.setup(stub: stub)
         stub.resetMockedData()
 
-        let newVariant: CardVariant = .filled
+        let newVariant: CardVariant = .tinted
 
         // WHEN
         viewModel.variant = newVariant
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        CardGetBorderUseCaseableMockTest.XCTAssert(
+        CardGetBorderUseCaseableMockTest.expect(
             stub.getBorderUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenVariant: newVariant,
-            givenIsBackdrop: stub.givenIsBackdrop,
+            givenHeaderPosition: stub.givenHeaderPosition,
             expectedReturnValue: stub.expectedBorder
         )
-        CardGetColorsUseCaseableMockTest.XCTAssert(
+        CardGetColorsUseCaseableMockTest.expect(
             stub.getColorsUseCaseMock,
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenIntent: stub.givenIntent,
             givenVariant: newVariant,
-            givenIsBackdrop: stub.givenIsBackdrop,
             givenIsPressed: viewModel.isPressed,
             expectedReturnValue: stub.expectedColors
         )
+        CardGetHeaderColorsUseCaseableMockTest.expect(
+            stub.getHeaderColorsUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenIntent: stub.givenIntent,
+            givenVariant: newVariant,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedHeaderColors
+        )
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getDimUseCase: true,
-            getPaddingUseCase: true
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true
         )
     }
 
-    func test_propertiesChanged_beforeSetup_shouldNotCallUseCases() {
+    @Test("HeaderPosition changed should update layout, typographies and header colors")
+    func headerPositionChanged_shouldUpdateLayoutTypographiesAndHeaderColors() {
+        // GIVEN
+        let stub = Stub()
+        let viewModel = stub.viewModel
+
+        viewModel.setup(stub: stub)
+        stub.resetMockedData()
+
+        let newHeaderPosition: CardHeaderPosition = .border
+
+        // WHEN
+        viewModel.headerPosition = newHeaderPosition
+
+        // THEN
+        expectEqualToExpected(on: stub)
+        CardGetBorderUseCaseableMockTest.expect(
+            stub.getBorderUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenVariant: stub.givenVariant,
+            givenHeaderPosition: newHeaderPosition,
+            expectedReturnValue: stub.expectedBorder
+        )
+        CardGetLayoutUseCaseableMockTest.expect(
+            stub.getLayoutUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenPadding: stub.givenPadding,
+            givenHeaderPosition: newHeaderPosition,
+            expectedReturnValue: stub.expectedLayout
+        )
+        CardGetTypographiesUseCaseableMockTest.expect(
+            stub.getTypographiesUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenHeaderPosition: newHeaderPosition,
+            expectedReturnValue: stub.expectedTypographies
+        )
+        CardGetHeaderColorsUseCaseableMockTest.expect(
+            stub.getHeaderColorsUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenIntent: stub.givenIntent,
+            givenVariant: stub.givenVariant,
+            givenHeaderPosition: newHeaderPosition,
+            expectedReturnValue: stub.expectedHeaderColors
+        )
+
+        expectNotCalled(
+            on: stub,
+            getColorsUseCase: true,
+            getDimUseCase: true
+        )
+    }
+
+    @Test("Properties changed before setup should not call use cases")
+    func propertiesChanged_beforeSetup_shouldNotCallUseCases() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -377,31 +463,36 @@ final class CardViewModelTests: XCTestCase {
         // WHEN
         viewModel.theme = theme
         viewModel.intent = stub.givenIntent.otherRandom
-        viewModel.isBackdrop = false
         viewModel.isEnabled = false
-        viewModel.isPadding = false
+        viewModel.padding = .all
         viewModel.variant = stub.givenVariant.otherRandom
+        viewModel.headerPosition = stub.givenHeaderPosition.otherRandom
         viewModel.isPressed = !stub.givenIsPressed
 
         // THEN
-        XCTAssertEqualToExpected(
+        expectEqualToExpected(
             on: stub,
             otherBorder: CardBorder(),
             otherColors: CardColors(),
             otherDim: .zero,
-            otherPadding: .zero
+            otherLayout: CardLayout(),
+            otherTypographies: CardTypographies(),
+            otherHeaderColors: CardHeaderColors()
         )
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getBorderUseCase: true,
             getColorsUseCase: true,
             getDimUseCase: true,
-            getPaddingUseCase: true
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true,
+            getHeaderColorsUseCase: true
         )
     }
 
-    func test_propertiesChanged_withoutValueChange_shouldNotCallUseCases() {
+    @Test("Properties changed without value change should not call use cases")
+    func propertiesChanged_withoutValueChange_shouldNotCallUseCases() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -412,25 +503,28 @@ final class CardViewModelTests: XCTestCase {
         // WHEN
         viewModel.theme = stub.givenTheme
         viewModel.intent = stub.givenIntent
-        viewModel.isBackdrop = stub.givenIsBackdrop
         viewModel.isEnabled = stub.givenIsEnabled
-        viewModel.isPadding = stub.givenIsPadding
+        viewModel.padding = stub.givenPadding
         viewModel.isPressed = stub.givenIsPressed
         viewModel.variant = stub.givenVariant
+        viewModel.headerPosition = stub.givenHeaderPosition
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getBorderUseCase: true,
             getColorsUseCase: true,
             getDimUseCase: true,
-            getPaddingUseCase: true
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true,
+            getHeaderColorsUseCase: true
         )
     }
 
-    func test_propertiesChanged_forNil_shouldNotCallUseCases() {
+    @Test("Properties changed for nil should not call use cases")
+    func propertiesChanged_forNil_shouldNotCallUseCases() {
         // GIVEN
         let stub = Stub()
         let viewModel = stub.viewModel
@@ -441,20 +535,22 @@ final class CardViewModelTests: XCTestCase {
         // WHEN
         viewModel.theme = nil
         viewModel.intent = nil
-        viewModel.isBackdrop = nil
         viewModel.isEnabled = nil
-        viewModel.isPadding = nil
+        viewModel.padding = nil
         viewModel.variant = nil
+        viewModel.headerPosition = nil
 
         // THEN
-        XCTAssertEqualToExpected(on: stub)
+        expectEqualToExpected(on: stub)
 
-        XCTAssertNotCalled(
+        expectNotCalled(
             on: stub,
             getBorderUseCase: true,
             getColorsUseCase: true,
             getDimUseCase: true,
-            getPaddingUseCase: true
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true,
+            getHeaderColorsUseCase: true
         )
     }
 }
@@ -467,11 +563,11 @@ private final class Stub {
 
     let givenTheme = ThemeGeneratedMock.mocked()
     let givenIntent: CardIntent = .accent
-    let givenIsBackdrop = true
     let givenIsEnabled = true
-    let givenIsPadding = true
+    let givenPadding: CardPadding = .allAndBottomHeader
     let givenIsPressed = false
     let givenVariant: CardVariant = .outlined
+    let givenHeaderPosition: CardHeaderPosition = .banner
 
     // MARK: - Expected
 
@@ -481,14 +577,23 @@ private final class Stub {
         border: ColorTokenGeneratedMock.red()
     )
     let expectedDim: CGFloat = 0.5
-    let expectedPadding: CGFloat = 12
+    let expectedLayout = CardLayout(padding: 12, headerVerticalPadding: 8, headerHorizontalPadding: 10)
+    let expectedTypographies = CardTypographies(
+        headerFontToken: TypographyFontTokenGeneratedMock.body()
+    )
+    let expectedHeaderColors = CardHeaderColors(
+        background: ColorTokenGeneratedMock.green(),
+        foreground: ColorTokenGeneratedMock.orange()
+    )
 
     // MARK: - Use Case Mocks
 
     let getColorsUseCaseMock: CardGetColorsUseCaseableGeneratedMock
     let getBorderUseCaseMock: CardGetBorderUseCaseableGeneratedMock
     let getDimUseCaseMock: CardGetDimUseCaseableGeneratedMock
-    let getPaddingUseCaseMock: CardGetPaddingUseCaseableGeneratedMock
+    let getLayoutUseCaseMock: CardGetLayoutUseCaseableGeneratedMock
+    let getTypographiesUseCaseMock: CardGetTypographiesUseCaseableGeneratedMock
+    let getHeaderColorsUseCaseMock: CardGetHeaderColorsUseCaseableGeneratedMock
 
     // MARK: - View Model
 
@@ -498,28 +603,38 @@ private final class Stub {
 
     init() {
         let getColorsUseCaseMock = CardGetColorsUseCaseableGeneratedMock()
-        getColorsUseCaseMock.executeWithThemeAndIntentAndVariantAndIsBackdropAndIsPressedReturnValue = self.expectedColors
+        getColorsUseCaseMock.executeWithThemeAndIntentAndVariantAndIsPressedReturnValue = self.expectedColors
 
         let getBorderUseCaseMock = CardGetBorderUseCaseableGeneratedMock()
-        getBorderUseCaseMock.executeWithThemeAndVariantAndIsBackdropReturnValue = self.expectedBorder
+        getBorderUseCaseMock.executeWithThemeAndVariantAndHeaderPositionReturnValue = self.expectedBorder
 
         let getDimUseCaseMock = CardGetDimUseCaseableGeneratedMock()
         getDimUseCaseMock.executeWithThemeAndIsEnabledReturnValue = self.expectedDim
 
-        let getPaddingUseCaseMock = CardGetPaddingUseCaseableGeneratedMock()
-        getPaddingUseCaseMock.executeWithThemeAndIsPaddingReturnValue = self.expectedPadding
+        let getLayoutUseCaseMock = CardGetLayoutUseCaseableGeneratedMock()
+        getLayoutUseCaseMock.executeWithThemeAndPaddingAndHeaderPositionReturnValue = self.expectedLayout
+
+        let getTypographiesUseCaseMock = CardGetTypographiesUseCaseableGeneratedMock()
+        getTypographiesUseCaseMock.executeWithThemeAndHeaderPositionReturnValue = self.expectedTypographies
+
+        let getHeaderColorsUseCaseMock = CardGetHeaderColorsUseCaseableGeneratedMock()
+        getHeaderColorsUseCaseMock.executeWithThemeAndIntentAndVariantAndHeaderPositionReturnValue = self.expectedHeaderColors
 
         self.viewModel = CardViewModel(
             getColorsUseCase: getColorsUseCaseMock,
             getBorderUseCase: getBorderUseCaseMock,
             getDimUseCase: getDimUseCaseMock,
-            getPaddingUseCase: getPaddingUseCaseMock
+            getLayoutUseCase: getLayoutUseCaseMock,
+            getTypographiesUseCase: getTypographiesUseCaseMock,
+            getHeaderColorsUseCase: getHeaderColorsUseCaseMock
         )
 
         self.getColorsUseCaseMock = getColorsUseCaseMock
         self.getBorderUseCaseMock = getBorderUseCaseMock
         self.getDimUseCaseMock = getDimUseCaseMock
-        self.getPaddingUseCaseMock = getPaddingUseCaseMock
+        self.getLayoutUseCaseMock = getLayoutUseCaseMock
+        self.getTypographiesUseCaseMock = getTypographiesUseCaseMock
+        self.getHeaderColorsUseCaseMock = getHeaderColorsUseCaseMock
     }
 
     // MARK: - Helpers
@@ -528,7 +643,9 @@ private final class Stub {
         self.getColorsUseCaseMock.reset()
         self.getBorderUseCaseMock.reset()
         self.getDimUseCaseMock.reset()
-        self.getPaddingUseCaseMock.reset()
+        self.getLayoutUseCaseMock.reset()
+        self.getTypographiesUseCaseMock.reset()
+        self.getHeaderColorsUseCaseMock.reset()
     }
 }
 
@@ -540,69 +657,87 @@ private extension CardViewModel {
         self.setup(
             theme: stub.givenTheme,
             intent: stub.givenIntent,
-            isBackdrop: stub.givenIsBackdrop,
             isEnabled: stub.givenIsEnabled,
-            isPadding: stub.givenIsPadding,
-            variant: stub.givenVariant
+            padding: stub.givenPadding,
+            variant: stub.givenVariant,
+            headerPosition: stub.givenHeaderPosition
         )
     }
 }
 
-private func XCTAssertNotCalled(
+private func expectNotCalled(
     on stub: Stub,
     getBorderUseCase: Bool = false,
     getColorsUseCase: Bool = false,
     getDimUseCase: Bool = false,
-    getPaddingUseCase: Bool = false
+    getLayoutUseCase: Bool = false,
+    getTypographiesUseCase: Bool = false,
+    getHeaderColorsUseCase: Bool = false
 ) {
-    CardGetBorderUseCaseableMockTest.XCTCalled(
+    CardGetBorderUseCaseableMockTest.expectCalled(
         stub.getBorderUseCaseMock,
-        executeWithThemeAndVariantAndIsBackdropCalled: !getBorderUseCase
+        executeWithThemeAndVariantAndHeaderPositionCalled: !getBorderUseCase
     )
-    CardGetColorsUseCaseableMockTest.XCTCalled(
+    CardGetColorsUseCaseableMockTest.expectCalled(
         stub.getColorsUseCaseMock,
-        executeWithThemeAndIntentAndVariantAndIsBackdropAndIsPressedCalled: !getColorsUseCase
+        executeWithThemeAndIntentAndVariantAndIsPressedCalled: !getColorsUseCase
     )
-    CardGetDimUseCaseableMockTest.XCTCalled(
+    CardGetDimUseCaseableMockTest.expectCalled(
         stub.getDimUseCaseMock,
         executeWithThemeAndIsEnabledCalled: !getDimUseCase
     )
-    CardGetPaddingUseCaseableMockTest.XCTCalled(
-        stub.getPaddingUseCaseMock,
-        executeWithThemeAndIsPaddingCalled: !getPaddingUseCase
+    CardGetLayoutUseCaseableMockTest.expectCalled(
+        stub.getLayoutUseCaseMock,
+        executeWithThemeAndPaddingAndHeaderPositionCalled: !getLayoutUseCase
+    )
+    CardGetTypographiesUseCaseableMockTest.expectCalled(
+        stub.getTypographiesUseCaseMock,
+        executeWithThemeAndHeaderPositionCalled: !getTypographiesUseCase
+    )
+    CardGetHeaderColorsUseCaseableMockTest.expectCalled(
+        stub.getHeaderColorsUseCaseMock,
+        executeWithThemeAndIntentAndVariantAndHeaderPositionCalled: !getHeaderColorsUseCase
     )
 }
 
-private func XCTAssertEqualToExpected(
+private func expectEqualToExpected(
     on stub: Stub,
     otherBorder: CardBorder? = nil,
     otherColors: CardColors? = nil,
     otherDim: CGFloat? = nil,
-    otherPadding: CGFloat? = nil
+    otherLayout: CardLayout? = nil,
+    otherTypographies: CardTypographies? = nil,
+    otherHeaderColors: CardHeaderColors? = nil
 ) {
     let viewModel = stub.viewModel
 
-    XCTAssertEqual(
-        viewModel.border,
-        otherBorder ?? stub.expectedBorder,
+    #expect(
+        viewModel.border == (otherBorder ?? stub.expectedBorder),
         "Wrong border value"
     )
 
-    XCTAssertEqual(
-        viewModel.colors,
-        otherColors ?? stub.expectedColors,
+    #expect(
+        viewModel.colors == (otherColors ?? stub.expectedColors),
         "Wrong colors value"
     )
 
-    XCTAssertEqual(
-        viewModel.dim,
-        otherDim ?? stub.expectedDim,
+    #expect(
+        viewModel.dim == (otherDim ?? stub.expectedDim),
         "Wrong dim value"
     )
 
-    XCTAssertEqual(
-        viewModel.padding,
-        otherPadding ?? stub.expectedPadding,
-        "Wrong padding value"
+    #expect(
+        viewModel.layout == (otherLayout ?? stub.expectedLayout),
+        "Wrong layout value"
+    )
+
+    #expect(
+        viewModel.typographies == (otherTypographies ?? stub.expectedTypographies),
+        "Wrong typographies value"
+    )
+
+    #expect(
+        viewModel.headerColors == (otherHeaderColors ?? stub.expectedHeaderColors),
+        "Wrong headerColors value"
     )
 }

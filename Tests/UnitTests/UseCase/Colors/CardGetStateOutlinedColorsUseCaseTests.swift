@@ -6,29 +6,24 @@
 //  Copyright © 2025 Leboncoin. All rights reserved.
 //
 
-import XCTest
+import Testing
 @testable import SparkComponentCard
 @testable @_spi(SI_SPI) import SparkThemingTesting
 
-final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
+// MARK: - Tests
+
+@Suite("Card Get State Outlined Colors Use Case Tests")
+struct CardGetStateOutlinedColorsUseCaseTests {
 
     // MARK: - Properties
 
-    private var useCase: CardGetStateOutlinedColorsUseCase!
-    private var theme: ThemeGeneratedMock!
-
-    // MARK: - Setup
-
-    override func setUp() {
-        super.setUp()
-
-        self.useCase = CardGetStateOutlinedColorsUseCase()
-        self.theme = ThemeGeneratedMock.mocked()
-    }
+    private let useCase = CardGetStateOutlinedColorsUseCase()
+    private let theme = ThemeGeneratedMock.mocked()
 
     // MARK: - Tests
 
-    func testExecuteWithAccentIntent() {
+    @Test("Execute with accent intent")
+    func executeWithAccentIntent() {
         // GIVEN
         let intent = CardIntent.accent
 
@@ -36,13 +31,14 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.accent.accent))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.accent.accent))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.accent.accent.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.accent.accent) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.accent.accent) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.accent.accent.opacity(self.theme.dims.dim5)) == true)
     }
 
-    func testExecuteWithAlertIntent() {
+    @Test("Execute with alert intent")
+    func executeWithAlertIntent() {
         // GIVEN
         let intent = CardIntent.alert
 
@@ -50,13 +46,14 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.alert))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.feedback.alert))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.feedback.alert.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.feedback.alert) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.feedback.alert) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.feedback.alert.opacity(self.theme.dims.dim5)) == true)
     }
 
-    func testExecuteWithErrorIntent() {
+    @Test("Execute with error intent")
+    func executeWithErrorIntent() {
         // GIVEN
         let intent = CardIntent.error
 
@@ -64,13 +61,14 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.error))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.feedback.error))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.feedback.error.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.feedback.error) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.feedback.error) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.feedback.error.opacity(self.theme.dims.dim5)) == true)
     }
 
-    func testExecuteWithMainIntent() {
+    @Test("Execute with main intent")
+    func executeWithMainIntent() {
         // GIVEN
         let intent = CardIntent.main
 
@@ -78,13 +76,14 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.main.main))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.main.main))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.main.main.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.main.main) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.main.main) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.main.main.opacity(self.theme.dims.dim5)) == true)
     }
 
-    func testExecuteWithInfoIntent() {
+    @Test("Execute with info intent")
+    func executeWithInfoIntent() {
         // GIVEN
         let intent = CardIntent.info
 
@@ -92,13 +91,14 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.info))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.feedback.info))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.feedback.info.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.feedback.info) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.feedback.info) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.feedback.info.opacity(self.theme.dims.dim5)) == true)
     }
 
-    func testExecuteWithNeutralIntent() {
+    @Test("Execute with neutral intent")
+    func executeWithNeutralIntent() {
         // GIVEN
         let intent = CardIntent.neutral
 
@@ -106,13 +106,14 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.neutral))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.feedback.neutral))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.feedback.neutral.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.feedback.neutral) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.feedback.neutral) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.feedback.neutral.opacity(self.theme.dims.dim5)) == true)
     }
 
-    func testExecuteWithSuccessIntent() {
+    @Test("Execute with success intent")
+    func executeWithSuccessIntent() {
         // GIVEN
         let intent = CardIntent.success
 
@@ -120,13 +121,14 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.feedback.success))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.feedback.success))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.feedback.success.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.feedback.success) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.feedback.success) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.feedback.success.opacity(self.theme.dims.dim5)) == true)
     }
 
-    func testExecuteWithSupportIntent() {
+    @Test("Execute with support intent")
+    func executeWithSupportIntent() {
         // GIVEN
         let intent = CardIntent.support
 
@@ -134,13 +136,14 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.support.support))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.support.support))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.support.support.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.support.support) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.support.support) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.support.support.opacity(self.theme.dims.dim5)) == true)
     }
 
-    func testExecuteWithSurfaceIntent() {
+    @Test("Execute with surface intent")
+    func executeWithSurfaceIntent() {
         // GIVEN
         let intent = CardIntent.surface
 
@@ -148,9 +151,9 @@ final class CardGetStateOutlinedColorsUseCaseTests: XCTestCase {
         let stateColors = self.useCase.execute(theme: self.theme, intent: intent)
 
         // THEN
-        XCTAssertTrue(stateColors.border.equals(self.theme.colors.base.outline))
-        XCTAssertTrue(stateColors.pressedBorder.equals(self.theme.colors.base.outline))
-        XCTAssertTrue(stateColors.background.equals(self.theme.colors.base.surface))
-        XCTAssertTrue(stateColors.pressedBackground.equals(self.theme.colors.base.onSurface.opacity(self.theme.dims.dim5)))
+        #expect(stateColors.border.equals(self.theme.colors.base.outline) == true)
+        #expect(stateColors.pressedBorder.equals(self.theme.colors.base.outline) == true)
+        #expect(stateColors.background.equals(self.theme.colors.base.surface) == true)
+        #expect(stateColors.pressedBackground.equals(self.theme.colors.base.onSurface.opacity(self.theme.dims.dim5)) == true)
     }
 }

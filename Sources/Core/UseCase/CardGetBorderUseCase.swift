@@ -15,7 +15,7 @@ protocol CardGetBorderUseCaseable {
     func execute(
         theme: any Theme,
         variant: CardVariant,
-        isBackdrop: Bool
+        headerPosition: CardHeaderPosition
     ) -> CardBorder
 }
 
@@ -26,22 +26,22 @@ final class CardGetBorderUseCase: CardGetBorderUseCaseable {
     func execute(
         theme: any Theme,
         variant: CardVariant,
-        isBackdrop: Bool
+        headerPosition: CardHeaderPosition
     ) -> CardBorder {
-        let radius = theme.border.radius.large
-        let contentTopRadius = isBackdrop ? theme.border.radius.medium : radius
-
-        return switch variant {
-        case .outlined: .init(
-            width: theme.border.width.small,
-            radius: radius,
-            contentTopRadius: contentTopRadius
-        )
-
-        default: .init(
-            radius: radius,
-            contentTopRadius: contentTopRadius
-        )
+        let width = switch variant {
+        case .outlined: theme.border.width.small
+        default: theme.border.width.none
         }
+
+        let headerRadius: CGFloat = switch headerPosition {
+        case .banner: theme.border.radius.none
+        case .border: theme.border.radius.large
+        }
+
+        return .init(
+            width: width,
+            radius: theme.border.radius.large,
+            headerRadius: headerRadius
+        )
     }
 }
