@@ -173,15 +173,19 @@ enum CardScenarioSnapshotTests: String, CaseIterable {
     private func test7() -> [CardConfigurationSnapshotTests] {
         let positions = CardHeaderPosition.allCases
         let types = CardHeaderContentType.allCases
+        let variants = CardVariant.allCases
 
         return positions.flatMap { position in
-            types.map { type in
-                    .init(
-                        scenario: self,
-                        padding: .allAndBottomHeader,
-                        headerPosition: position,
-                        headerContentType: type
-                    )
+            types.flatMap { type in
+                variants.map { variant in
+                        .init(
+                            scenario: self,
+                            padding: .allAndBottomHeader,
+                            variant: variant,
+                            headerPosition: position,
+                            headerContentType: type
+                        )
+                }
             }
         }
     }
