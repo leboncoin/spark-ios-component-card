@@ -84,6 +84,7 @@ public struct SparkCard<Content, Header>: View where Content: View, Header: View
     // MARK: - Properties
 
     private let content: () -> Content
+    private let isHeader: Bool
     private let header: () -> Header
     private var action: (() -> Void)?
 
@@ -102,59 +103,13 @@ public struct SparkCard<Content, Header>: View where Content: View, Header: View
 
     // MARK: - Initialization
 
-    /// Create a card with header and content.
-    ///
-    /// This is the base initializer that all convenience initializers delegate to.
-    ///
-    /// - Parameters:
-    ///   - header: The header of the card.
-    ///   - content: The content of the card.
-    ///   - action: The action on tap. *Optional*. Default is **nil**.
-    ///
-    /// ## Example of usage
-    ///
-    /// ```swift
-    /// SparkCard(
-    ///     header: {
-    ///         HStack {
-    ///             Image(systemName: "star.fill")
-    ///             Text("Premium Content")
-    ///         }
-    ///     },
-    ///     content: {
-    ///         VStack(alignment: .leading) {
-    ///             Text("This is a card with a custom header.")
-    ///                 .multilineTextAlignment(.leading)
-    ///         }
-    ///     },
-    ///     action: {
-    ///         // Handle card tap
-    ///     }
-    /// )
-    /// .sparkTheme(self.theme)
-    /// .sparkCardIntent(.main)
-    /// .sparkCardHeaderPosition(.banner)
-    /// ```
-    ///
-    /// ## Rendering
-    ///
-    /// ### Header
-    ///
-    /// | Default | Is highlighted |
-    /// |:---:|:---:|
-    /// | ![Default](card_classic.png) | ![is highlight](card_with_highlight.png) |
-    ///
-    /// ### With Header
-    ///
-    /// | Banner | Border |
-    /// |:---:|:---:|
-    /// | ![Banner header](card_with_banner_header.png) | ![Border header](card_with_border_header.png) |
-    ///
-    public init(
+    init(
+        isHeader: Bool,
         @ViewBuilder header: @escaping () -> Header,
         @ViewBuilder content: @escaping () -> Content,
         action: (() -> Void)? = nil
     ) {
+        self.isHeader = isHeader
         self.header = header
         self.content = content
         self.action = action
@@ -184,6 +139,7 @@ public struct SparkCard<Content, Header>: View where Content: View, Header: View
                 isEnabled: self.isEnabled,
                 padding: self.padding,
                 variant: self.variant,
+                isHeader: self.isHeader,
                 headerPosition: self.headerPosition
             )
         }
@@ -201,6 +157,9 @@ public struct SparkCard<Content, Header>: View where Content: View, Header: View
         }
         .onChange(of: self.variant) { variant in
             self.viewModel.variant = variant
+        }
+        .onChange(of: self.isHeader) { isHeader in
+            self.viewModel.isHeader = isHeader
         }
         .onChange(of: self.headerPosition) { headerPosition in
             self.viewModel.headerPosition = headerPosition

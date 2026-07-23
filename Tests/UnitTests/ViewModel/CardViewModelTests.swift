@@ -34,6 +34,7 @@ struct CardViewModelTests {
         #expect(viewModel.isEnabled == nil)
         #expect(viewModel.padding == nil)
         #expect(viewModel.variant == nil)
+        #expect(viewModel.isHeader == nil)
         #expect(viewModel.headerPosition == nil)
         #expect(viewModel.isPressed == false)
 
@@ -77,6 +78,7 @@ struct CardViewModelTests {
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenVariant: stub.givenVariant,
+            givenIsHeader: stub.givenIsHeader,
             givenHeaderPosition: stub.givenHeaderPosition,
             expectedReturnValue: stub.expectedBorder
         )
@@ -146,6 +148,7 @@ struct CardViewModelTests {
             expectedNumberOfCalls: 1,
             givenTheme: newTheme,
             givenVariant: stub.givenVariant,
+            givenIsHeader: stub.givenIsHeader,
             givenHeaderPosition: stub.givenHeaderPosition,
             expectedReturnValue: stub.expectedBorder
         )
@@ -366,6 +369,7 @@ struct CardViewModelTests {
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenVariant: newVariant,
+            givenIsHeader: stub.givenIsHeader,
             givenHeaderPosition: stub.givenHeaderPosition,
             expectedReturnValue: stub.expectedBorder
         )
@@ -396,6 +400,43 @@ struct CardViewModelTests {
         )
     }
 
+    @Test("IsHeader changed should update border only")
+    func isHeaderChanged_shouldUpdateBorderOnly() {
+        // GIVEN
+        let stub = Stub()
+        let viewModel = stub.viewModel
+
+        viewModel.setup(stub: stub)
+        stub.resetMockedData()
+
+        let newIsHeader = !stub.givenIsHeader
+
+        // WHEN
+        viewModel.isHeader = newIsHeader
+
+        // THEN
+        expectEqualToExpected(on: stub)
+
+        CardGetBorderUseCaseableMockTest.expect(
+            stub.getBorderUseCaseMock,
+            expectedNumberOfCalls: 1,
+            givenTheme: stub.givenTheme,
+            givenVariant: stub.givenVariant,
+            givenIsHeader: newIsHeader,
+            givenHeaderPosition: stub.givenHeaderPosition,
+            expectedReturnValue: stub.expectedBorder
+        )
+
+        expectNotCalled(
+            on: stub,
+            getColorsUseCase: true,
+            getDimUseCase: true,
+            getLayoutUseCase: true,
+            getTypographiesUseCase: true,
+            getHeaderColorsUseCase: true
+        )
+    }
+
     @Test("HeaderPosition changed should update layout, typographies and header colors")
     func headerPositionChanged_shouldUpdateLayoutTypographiesAndHeaderColors() {
         // GIVEN
@@ -417,6 +458,7 @@ struct CardViewModelTests {
             expectedNumberOfCalls: 1,
             givenTheme: stub.givenTheme,
             givenVariant: stub.givenVariant,
+            givenIsHeader: stub.givenIsHeader,
             givenHeaderPosition: newHeaderPosition,
             expectedReturnValue: stub.expectedBorder
         )
@@ -466,6 +508,7 @@ struct CardViewModelTests {
         viewModel.isEnabled = false
         viewModel.padding = .all
         viewModel.variant = stub.givenVariant.otherRandom
+        viewModel.isHeader = !stub.givenIsHeader
         viewModel.headerPosition = stub.givenHeaderPosition.otherRandom
         viewModel.isPressed = !stub.givenIsPressed
 
@@ -507,6 +550,7 @@ struct CardViewModelTests {
         viewModel.padding = stub.givenPadding
         viewModel.isPressed = stub.givenIsPressed
         viewModel.variant = stub.givenVariant
+        viewModel.isHeader = stub.givenIsHeader
         viewModel.headerPosition = stub.givenHeaderPosition
 
         // THEN
@@ -538,6 +582,7 @@ struct CardViewModelTests {
         viewModel.isEnabled = nil
         viewModel.padding = nil
         viewModel.variant = nil
+        viewModel.isHeader = nil
         viewModel.headerPosition = nil
 
         // THEN
@@ -567,6 +612,7 @@ private final class Stub {
     let givenPadding: CardPadding = .allAndBottomHeader
     let givenIsPressed = false
     let givenVariant: CardVariant = .outlined
+    let givenIsHeader = false
     let givenHeaderPosition: CardHeaderPosition = .banner
 
     // MARK: - Expected
@@ -606,7 +652,7 @@ private final class Stub {
         getColorsUseCaseMock.executeWithThemeAndIntentAndVariantAndIsPressedReturnValue = self.expectedColors
 
         let getBorderUseCaseMock = CardGetBorderUseCaseableGeneratedMock()
-        getBorderUseCaseMock.executeWithThemeAndVariantAndHeaderPositionReturnValue = self.expectedBorder
+        getBorderUseCaseMock.executeWithThemeAndVariantAndIsHeaderAndHeaderPositionReturnValue = self.expectedBorder
 
         let getDimUseCaseMock = CardGetDimUseCaseableGeneratedMock()
         getDimUseCaseMock.executeWithThemeAndIsEnabledReturnValue = self.expectedDim
@@ -660,6 +706,7 @@ private extension CardViewModel {
             isEnabled: stub.givenIsEnabled,
             padding: stub.givenPadding,
             variant: stub.givenVariant,
+            isHeader: stub.givenIsHeader,
             headerPosition: stub.givenHeaderPosition
         )
     }
@@ -676,7 +723,7 @@ private func expectNotCalled(
 ) {
     CardGetBorderUseCaseableMockTest.expectCalled(
         stub.getBorderUseCaseMock,
-        executeWithThemeAndVariantAndHeaderPositionCalled: !getBorderUseCase
+        executeWithThemeAndVariantAndIsHeaderAndHeaderPositionCalled: !getBorderUseCase
     )
     CardGetColorsUseCaseableMockTest.expectCalled(
         stub.getColorsUseCaseMock,

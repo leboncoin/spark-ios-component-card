@@ -152,15 +152,6 @@ public final class SparkUICard: UIControl {
         }
     }
 
-    /// The position of the header in the card.
-    ///
-    /// The default value for this property is *CardHeaderPosition.default*.
-    public var headerPosition: CardHeaderPosition = .default {
-        didSet {
-            self.viewModel.headerPosition = self.headerPosition
-        }
-    }
-
     // MARK: - Private Properties
 
     private let viewModel = CardViewModel()
@@ -251,7 +242,8 @@ public final class SparkUICard: UIControl {
             isEnabled: self.isEnabled,
             padding: self.padding,
             variant: self.variant,
-            headerPosition: self.headerPosition
+            isHeader: false,
+            headerPosition: .default
         )
     }
 

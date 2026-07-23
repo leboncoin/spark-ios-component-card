@@ -79,6 +79,14 @@ final class CardViewModel: ObservableObject {
         }
     }
 
+    var isHeader: Bool? {
+        didSet {
+            guard oldValue != self.isHeader, self.alreadyUpdateAll else { return }
+
+            self.setBorder()
+        }
+    }
+
     var headerPosition: CardHeaderPosition? {
         didSet {
             guard oldValue != self.headerPosition, self.alreadyUpdateAll else { return }
@@ -129,6 +137,7 @@ final class CardViewModel: ObservableObject {
         isEnabled: Bool,
         padding: CardPadding,
         variant: CardVariant,
+        isHeader: Bool,
         headerPosition: CardHeaderPosition
     ) {
         self.theme = theme
@@ -136,6 +145,7 @@ final class CardViewModel: ObservableObject {
         self.isEnabled = isEnabled
         self.padding = padding
         self.variant = variant
+        self.isHeader = isHeader
         self.headerPosition = headerPosition
 
         self.setBorder()
@@ -151,11 +161,12 @@ final class CardViewModel: ObservableObject {
     // MARK: - Private Setter
 
     private func setBorder() {
-        guard let theme, let variant, let headerPosition else { return }
+        guard let theme, let variant, let isHeader, let headerPosition else { return }
 
         self.border = self.getBorderUseCase.execute(
             theme: theme,
             variant: variant,
+            isHeader: isHeader,
             headerPosition: headerPosition
         )
     }

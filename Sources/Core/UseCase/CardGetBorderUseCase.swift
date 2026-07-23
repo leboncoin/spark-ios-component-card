@@ -15,6 +15,7 @@ protocol CardGetBorderUseCaseable {
     func execute(
         theme: any Theme,
         variant: CardVariant,
+        isHeader: Bool,
         headerPosition: CardHeaderPosition
     ) -> CardBorder
 }
@@ -26,10 +27,12 @@ final class CardGetBorderUseCase: CardGetBorderUseCaseable {
     func execute(
         theme: any Theme,
         variant: CardVariant,
+        isHeader: Bool,
         headerPosition: CardHeaderPosition
     ) -> CardBorder {
-        let width = switch variant {
-        case .outlined: theme.border.width.small
+        let width = switch (variant, isHeader, headerPosition) {
+        case (.outlined, true, .banner): theme.border.width.medium
+        case (.outlined, _, _): theme.border.width.small
         default: theme.border.width.none
         }
 
