@@ -6,7 +6,6 @@
 //  Copyright © 2026 Leboncoin. All rights reserved.
 //
 
-import SparkComponentCard
 import SparkComponentTextLink
 import SparkTheming
 
